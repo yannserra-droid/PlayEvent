@@ -1,0 +1,13 @@
+// IA de la version hébergée : un seul point d'entrée, fournisseur au choix (Réglages → IA).
+const { send, readBody, accountFromReq, db } = require('./_lib');
+const { complete } = require('./_ai');
+module.exports = async (req, res) => {
+  try {
+    const a = await accountFromReq(req); if (!a) return send(res, 401, { error: 'Compte requis' });
+    const b = await readBody(req), prompt = String(b.prompt || '').slice(0, 150000);
+    const r = await complete(b.json ? prompt + '\n\nRéponds uniquement avec du JSON valide, sans texte autour.' : prompt, !!b.json, a.ai_provider);
+    db('POST', '/ai_usage', { account_id: a.id, provider: r.provider, model: r.model, tokens_in: r.tin, tokens_out: r.tout }).catch(() => {});
+    if (!b.json) return send(res, 200, { text: r.text, provider: r.provider });
+    const m = r.text.match(/[\[{][\s\S]*[\]}]/); try { send(res, 200, { data: JSON.parse(m ? m[0] : r.text), provider: r.provider }); } catch { send(res, 502, { error: 'Réponse IA illisible' }); }
+  } catch (e) { send(res, 500, { error: e.message }); }
+};

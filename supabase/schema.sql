@@ -1,0 +1,58 @@
+-- PlayEvent hébergé : comptes régisseurs et e-mails transférés.
+-- À exécuter une fois dans Supabase → SQL Editor. Accès réservé au serveur (clé service_role).
+create table if not exists accounts (
+  id uuid primary key default gen_random_uuid(),
+  token_hash text unique not null,
+  nom text not null,
+  email text,
+  alias text unique not null,           -- ex. yann.serra.3fa2c1@in.playevent.fr
+  google_email text,
+  google_refresh text,                  -- jeton Google chiffré (AES-256-GCM)
+  created_at timestamptz default now()
+);
+create table if not exists inbound_emails (
+  id bigint generated always as identity primary key,
+  account_id uuid not null references accounts(id) on delete cascade,
+  message_id text,
+  in_reply_to text,
+  sender text, recipient text, subject text,
+  date timestamptz default now(),
+  snippet text, body_text text,
+  attachments jsonb default '[]',
+  raw_b64 text,
+  created_at timestamptz default now(),
+  unique (account_id, message_id)
+);
+create index if not exists inbound_by_account on inbound_emails(account_id, date desc);
+alter table accounts enable row level security;
+alter table inbound_emails enable row level security;
+-- Aucune politique : seul le serveur (service_role) lit et écrit.
+
+-- Liens de confirmation envoyés aux VTC et leurs réponses
+create table if not exists vtc_links (
+  id bigint generated always as identity primary key,
+  account_id uuid not null references accounts(id) on delete cascade,
+  vtc text, ev text, trips jsonb not null,
+  created_at timestamptz default now()
+);
+create table if not exists vtc_replies (
+  id bigint generated always as identity primary key,
+  account_id uuid not null references accounts(id) on delete cascade,
+  link_id bigint references vtc_links(id) on delete cascade,
+  codes text[] not null, statut text not null,
+  chauffeur text, tel text, plaque text, remarque text, refuses text[] default '{}',
+  created_at timestamptz default now()
+);
+alter table vtc_links enable row level security;
+alter table vtc_replies enable row level security;
+
+-- Choix de l'IA par régisseur et suivi de la consommation
+alter table accounts add column if not exists ai_provider text;
+create table if not exists ai_usage (
+  id bigint generated always as identity primary key,
+  account_id uuid not null references accounts(id) on delete cascade,
+  provider text, model text, tokens_in int default 0, tokens_out int default 0,
+  created_at timestamptz default now()
+);
+create index if not exists ai_usage_by_account on ai_usage(account_id, created_at desc);
+alter table ai_usage enable row level security;
