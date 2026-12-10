@@ -11,7 +11,7 @@ Application de pilotage pour régisseurs (spectacle vivant, événementiel). Le 
 - **Transferts VTC** `/api/vtc` : chaque mission envoyée à un VTC contient un lien signé vers une page de confirmation (sans compte à créer) où il confirme ou refuse et donne le nom, le portable et l'immatriculation du chauffeur. Les réponses par e-mail (référence `PE-XXXX` dans l'objet) sont aussi lues et mettent le statut à jour. Les temps de trajet sont calculés avec le service d'itinéraires de l'IGN (Géoplateforme, gratuit).
 
 ## Hébergement
-- **Cloudflare Pages (recommandé)** : `wrangler.toml` est prêt. Le site est servi depuis `public/`, l'API par `functions/api/[[path]].js`, qui réutilise le code de `api/`. Dans Cloudflare : Workers et Pages → Créer → Pages → *Se connecter à Git* → dépôt `playevent` → commande de build vide, dossier de sortie `public` → Déployer. Les variables de `.env.example` se saisissent ensuite dans Paramètres → Variables et secrets.
+- **Cloudflare Workers (recommandé)** : `wrangler.toml` est prêt. Un seul Worker sert le site (`public/`) et l'API (`/api/*`, via `src/worker.js`, qui réutilise le code de `api/`). Dans Cloudflare : Workers et Pages → Créer une application → Depuis le dépôt Git → Connecter GitHub → dépôt `playevent` → nom du projet `playevent`, commande de build vide, commande de déploiement `npx wrangler deploy`. Les variables de `.env.example` se saisissent ensuite dans Paramètres → Variables et secrets.
 - **Vercel** : le même dépôt fonctionne tel quel (`vercel.json`).
 
 ## Mise en route (une fois)
@@ -19,7 +19,7 @@ Application de pilotage pour régisseurs (spectacle vivant, événementiel). Le 
 2. **Domaine de réception** (ex. `in.playevent.fr`) sur **Cloudflare** : Email Routing → activer → règle « catch-all » → *Envoyer à un Worker* → créer le Worker avec `cloudflare/email-worker.js` et les variables `PLAYEVENT_URL` et `INBOUND_SECRET`. (Alternative : webhook Inbound de Postmark vers `https://…/api/inbound?key=INBOUND_SECRET`.)
 3. **Google Cloud** : créer un projet → activer *Gmail API* → écran de consentement OAuth (type *Externe*, statut **En test**, ajouter jusqu'à 100 adresses de testeurs) → Identifiants → *ID client OAuth, application Web* avec l'URI de redirection `https://VOTRE-DOMAINE/api/google/callback`. Portée utilisée : `gmail.modify` (lecture + envoi + brouillons).
 4. **IA** : créer au moins une clé (par ex. Mistral : console.mistral.ai → API Keys, paiement à l'usage) et la renseigner. Vérifiez les noms de modèles du moment dans la documentation de chaque fournisseur.
-5. **Hébergement** : importer ce dépôt dans Cloudflare Pages (ou Vercel), renseigner les variables de `.env.example`, déployer.
+5. **Hébergement** : importer ce dépôt dans Cloudflare Workers (ou Vercel), renseigner les variables de `.env.example`, déployer.
 6. **Vérification Google** (pour ouvrir à tous les Gmail) : soumettre l'application depuis l'écran de consentement. La portée Gmail est « restreinte » : Google demande une politique de confidentialité, une vidéo de démonstration et une évaluation de sécurité (CASA) annuelle par un laboratoire agréé. Une fois validée, tous les utilisateurs Gmail peuvent se connecter ; seule l'évaluation annuelle est à renouveler.
 
 ## Sécurité

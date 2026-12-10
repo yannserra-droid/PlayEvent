@@ -1,0 +1,13 @@
+// Cloudflare Workers (avec fichiers statiques) : /api/* passe par le serveur PlayEvent, le reste sert public/.
+import '../functions/_node.js';
+import { onRequest } from '../functions/api/[[path]].js';
+export default {
+  async fetch(request, env, ctx) {
+    const url = new URL(request.url);
+    if (url.pathname.startsWith('/api/')) {
+      const path = url.pathname.slice(5).split('/').filter(Boolean);
+      return onRequest({ request, env, params: { path } });
+    }
+    return env.ASSETS.fetch(request);
+  }
+};
