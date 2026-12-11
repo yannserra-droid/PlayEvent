@@ -471,7 +471,7 @@ function render(){
   if(!S.cfg.vtcSeeded&&(store==='db'||store==='local')&&!S.demo){const ev=S.events.find(x=>/nuits du lauragais/i.test(x.nom));if(ev){const[n,m]=seedVtc(ev);S.cfg.vtcSeeded=1;save();setTimeout(()=>toast(`VTC d'exemple insérés dans « ${ev.nom} » : ${m} prestataire(s) de transport`,6000),300)}}
   const h=(location.hash||'#suivi').slice(1).split('?')[0].split('-');view=NAV.some(n=>n[0]===h[0])?h[0]:'suivi';sub=h.slice(1).join('-');
   const e=ensure(E());
-  renderMobile();applyTheme();if(typeof accrAfter==='function')setTimeout(accrAfter,0);
+  renderMobile();applyTheme();if(typeof accrAfter==='function')setTimeout(accrAfter,0);if(typeof questAfter==='function')setTimeout(questAfter,0);
   $('#links').innerHTML=NAV.map(([k,l])=>`<a href="#${k}" class="${k===view?'on':''}">${l}</a>`).join('');
   $('#nr').innerHTML=`<button class="asstb" data-a="asstOpen" aria-label="Assistant" title="Assistant (dictée)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>`+`<select data-a="pick" aria-label="Événement">${S.events.map(x=>`<option value="${x.id}" ${x.id===e.id?'selected':''}>${esc(x.nom)}</option>`).join('')}<option value="__new">+ Nouvel événement</option></select><span style="color:#cfd3d1" aria-hidden="true">${I.bell}</span><span class="me">${av(S.cfg.nom||'Régie',30)}<span>${esc(S.cfg.nom||'Régisseur')}</span></span>`;
   $('#view').innerHTML=(window.claude||HOSTED?'':'<div class="card" style="margin:-20px 0 22px;padding:12px 16px;border-color:var(--amb-i);font-size:13px"><b>Version autonome</b> — les données restent dans ce navigateur. Gmail, l\'IA, les agendas Google et le stockage de fichiers ne fonctionnent que dans la version ouverte depuis Claude.</div>')+(V[view]||V.suivi)()+(S.demo?'<p class="mute" style="font-size:12px;margin-top:28px">Données d\'exemple, rien n\'est enregistré tant que vous ne modifiez rien.</p>':'')+`<p class="mute" style="font-size:12px">${store==='db'?'Enregistré dans votre compte Claude':store==='local'?'Enregistré dans ce navigateur':store==='ro'?'Lecture seule : base injoignable':'Aperçu'}</p>`;
@@ -607,7 +607,7 @@ V.reglages=()=>{const e=E(),s=sub||'',f=(k,l,t='text',v)=>`<label class="fl"><sp
   if(s==='messagerie')return PH('Réglages','Connecter vos e-mails à Event Slate')+seg('reglages',tabs,s)+messagerieView();
   if(s==='agendas')return PH('Réglages','Agendas Google connectés')+seg('reglages',tabs,s)+agendasView();
   if(s==='production')return PH('Réglages',evSub())+seg('reglages',tabs,s)+`<div class="card" style="max-width:720px"><h2>Société de production</h2><p class="mute" style="margin-top:-6px">Destinataire des devis à valider et de la feuille de route globale.</p><div class="two">${f('prod.societe','Société','text',e.prod.societe)}${f('prod.contact','Contact','text',e.prod.contact)}${f('prod.email','E-mail','email',e.prod.email)}${f('prod.tel','Téléphone','tel',e.prod.tel)}</div></div>`;
-  if(s==='profil')return PH('Réglages','Signature de vos e-mails')+seg('reglages',tabs,s)+`<div class="card" style="max-width:720px"><h2>Mon profil</h2><div class="two">${['nom','societe','email','signature'].map((k,i)=>`<label class="fl"><span>${['Nom','Société','Votre adresse Gmail','Signature'][i]}</span><input data-cfg="${k}" type="${k==='email'?'email':'text'}" value="${esc(S.cfg[k])}"></label>`).join('')}</div></div>`+themeCard()+installCard()+securityCard();
+  if(s==='profil')return PH('Réglages','Signature de vos e-mails')+seg('reglages',tabs,s)+`<div class="card" style="max-width:720px"><h2>Mon profil</h2><div class="two">${['nom','societe','email','signature'].map((k,i)=>`<label class="fl"><span>${['Nom','Société','Votre adresse Gmail','Signature'][i]}</span><input data-cfg="${k}" type="${k==='email'?'email':'text'}" value="${esc(S.cfg[k])}"></label>`).join('')}</div></div>`+themeCard()+(typeof qCard==='function'?qCard():'')+installCard()+securityCard();
   return PH('Réglages',evSub(),`<button class="btn" data-a="dupEv">Dupliquer</button><button class="btn" data-a="rmEv">Supprimer</button>`)+seg('reglages',tabs,s)+
   `<div class="card" style="max-width:900px"><h2>Événement</h2>${f('nom','Nom','text',e.nom)}<div class="two"><label class="fl"><span>Type</span><select data-ef="type">${['Salle','Plein air','Festival','Tournée','Corporate','Captation'].map(o=>`<option ${o===e.type?'selected':''}>${o}</option>`).join('')}</select></label><label class="fl"><span>Contexte</span><select data-ef="mode">${['Régie du lieu','Sous-traitance de production','Production propre'].map(o=>`<option ${o===e.mode?'selected':''}>${o}</option>`).join('')}</select></label>${f('lieu','Lieu','text',e.lieu)}${f('adresse','Adresse / accès','text',e.adresse)}${f('montage','Début du montage','date',e.montage)}${f('date','Date du spectacle (Jour J)','date',e.date)}${f('fin','Fin d\'exploitation','date',e.fin)}${f('jauge','Jauge','number',e.jauge)}${f('portes','Ouverture des portes','time',e.portes)}${f('debut','Début du spectacle','time',e.debut)}${f('finSpec','Fin du spectacle','time',e.finSpec)}${f('regLieu','Régisseur du lieu','text',e.regLieu)}${f('geo','Position GPS du lieu (latitude, longitude)','text',e.geo)}</div><div class="acts" style="margin:-4px 0 10px"><button class="btn s" data-a="evGeo">Trouver l'adresse exacte et la position GPS</button></div><p class="mute" style="font-size:12.5px;margin:0">Position GPS : dans Google Maps, clic droit sur l'entrée du lieu puis clic sur les coordonnées pour les copier (ex. 43.4721, 1.6185). Elle sert au pointage du portail équipe, à moins de 100 m.</p></div>`};
 
@@ -2166,6 +2166,122 @@ V.accreditations=()=>{const e=E(),A2=accr(e),P=accrPeople(e),tabs=[['','Badges']
 document.addEventListener('input',ev=>{if(ev.target.id==='acQ'){accrChk.q=ev.target.value;clearTimeout(window._acq);window._acq=setTimeout(()=>{render();const i=$('#acQ');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},250)}});
 document.addEventListener('change',ev=>{if(ev.target.id==='acZ'){accrChk.z=ev.target.value;render()}});
 function accrAfter(){const el=$('#agQr');const u=E().accr?.agent?.url;if(el&&u&&!el.dataset.u){el.dataset.u=u;qrLib().then(Q=>{const q=Q(0,'M');q.addData(u);q.make();el.innerHTML=q.createSvgTag({cellSize:5,margin:2,scalable:false})}).catch(()=>{})}}
+
+/* ---------- Guide de découverte : 10 missions, XP, grades, clap d'ouverture ---------- */
+const QM=[
+ {id:'suivi',acte:'Acte I · Préparer',t:'Prendre son poste',d:'Mon suivi liste ce qui demande votre attention maintenant : devis à transmettre, pièces manquantes, J-x.',xp:40,go:'suivi',tg:'.ph h1',visit:'suivi'},
+ {id:'ev',acte:'Acte I · Préparer',t:'Ouvrir un événement',d:'Créez votre événement, ou reconduisez un modèle : les dates du planning se décalent toutes seules.',xp:60,run:()=>A.evNew(),tg:'#tNom',act:'evCreate'},
+ {id:'devis',acte:'Acte I · Préparer',t:'Demander un devis',d:'Les devis arrivent par e-mail ; l\'IA les rattache au bon prestataire et met le budget à jour.',xp:50,go:'devis',tg:'.ph h1',visit:'devis'},
+ {id:'person',acte:'Acte II · Monter l\'équipe',t:'Engager un technicien',d:'Ajoutez une personne : horaires, hôtel, DPAE et portail équipe partent de sa fiche.',xp:60,go:'equipe',tg:'[data-a="edit"][data-k="person"]',act:'edit:person'},
+ {id:'tr',acte:'Acte II · Monter l\'équipe',t:'Caler un transfert',d:'Les transferts se calculent sur le planning : temps de trajet, marge, mission envoyée au VTC.',xp:50,go:'transferts',tg:'.ph h1',visit:'transferts'},
+ {id:'accr',acte:'Acte II · Monter l\'équipe',t:'Imprimer les badges',d:'Un badge par personne, avec ses zones et un QR code signé que les agents scannent sur leur téléphone.',xp:60,go:'accreditations',tg:'.ph [data-a="accrPdf"]',act:'accrPdf'},
+ {id:'secu',acte:'Acte III · Jour J',t:'Passer la commission de sécurité',d:'Fiche sécurité, plans annotés, contrôles et main courante, exportés en PDF pour la commission.',xp:50,go:'securite',tg:'.ph h1',visit:'securite'},
+ {id:'share',acte:'Acte III · Jour J',t:'Envoyer la feuille de route',d:'Un Excel en couleurs et une page en ligne que vos partenaires consultent, toujours à jour.',xp:60,go:'suivi',tg:'[data-a="shareOpen"]',act:'shareOpen'},
+ {id:'asst',acte:'Acte III · Jour J',t:'Donner un ordre à la voix',d:'Touchez le micro et dictez : « Ajoute deux techniciens lumière samedi de 14 h à 2 h ».',xp:70,tg:'.asstb',act:'asstOpen'},
+ {id:'app',acte:'Acte III · Jour J',t:'Emporter la régie',d:'Installez Event Slate sur l\'écran d\'accueil de votre téléphone : Face ID, notifications, mode hors ligne.',xp:60,go:'reglages',tg:'[data-a="pwaInstall"],.ph h1',act:'pwaInstall',visit:window.claude?'reglages':null}];
+const QR=[[0,'Stagiaire régie'],[100,'Assistant régie'],[250,'Régisseur plateau'],[400,'Régisseur général'],[560,'Directeur technique']];
+let Q={seen:false,done:[],hide:false};try{Q=Object.assign(Q,JSON.parse(localStorage.getItem('pe.quest.v1')||'{}'))}catch(e){}
+const qSave=()=>{try{localStorage.setItem('pe.quest.v1',JSON.stringify(Q))}catch(e){}};
+const qXP=()=>QM.filter(m=>Q.done.includes(m.id)).reduce((a,m)=>a+m.xp,0);
+const qRank=x=>{let r=QR[0];for(const q of QR)if(x>=q[0])r=q;return r};
+const qNext=x=>QR.find(q=>q[0]>x);
+const qReduce=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+(()=>{const st=document.createElement('style');st.textContent=`
+#qBtn{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:30;display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 16px 6px 8px;border-radius:999px;border:0;background:var(--nav);color:#fff;font:600 14px Inter,sans-serif;cursor:pointer;box-shadow:0 10px 30px #0004}
+#qBtn .rg{width:36px;height:36px}#qBtn small{display:block;font-weight:500;opacity:.75;font-size:12px}
+@media(max-width:700px){#qBtn{bottom:calc(74px + env(safe-area-inset-bottom));right:12px}}
+body.pe-lock #qBtn,body.mn-on #qBtn{display:none}
+#qPanel{position:fixed;top:0;right:0;bottom:0;width:min(400px,100vw);z-index:45;background:var(--card);color:var(--ink);box-shadow:-20px 0 50px #0003;transform:translateX(105%);transition:transform .28s ease;display:flex;flex-direction:column}
+#qPanel.on{transform:none}
+.qh{background:var(--nav);color:#fff;padding:18px 18px 16px}.qh h2{font:800 24px 'Bricolage Grotesque',Inter,sans-serif;letter-spacing:-.02em;margin:0 0 4px}
+.qbar{height:10px;border-radius:5px;background:#ffffff22;overflow:hidden;margin-top:12px}.qbar i{display:block;height:100%;background:#e0b445;transition:width .6s}
+.qx{position:absolute;top:12px;right:12px;width:40px;height:40px;border:0;border-radius:10px;background:#ffffff1a;color:#fff;cursor:pointer;font-size:18px}
+.ql{overflow-y:auto;padding:6px 16px 24px;flex:1}
+.qa{font:700 13px Inter,sans-serif;color:var(--mute);margin:16px 0 6px}
+.qm{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:start;padding:12px;border-radius:14px;border:1px solid var(--line);margin-bottom:8px}
+.qm.ok{background:var(--mint);border-color:transparent}.qm .n{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:800 15px 'Bricolage Grotesque',sans-serif;background:var(--soft)}
+.qm.ok .n{background:var(--mint-i);color:#fff}.qm b{display:block;font-size:15px}.qm p{margin:3px 0 0;font-size:13.5px;color:var(--mute);line-height:1.4}
+.qm .xp{font:700 12.5px Inter,sans-serif;color:#b8891a;white-space:nowrap}.qm button{margin-top:8px}
+#qSpot{position:fixed;z-index:60;border-radius:14px;box-shadow:0 0 0 9999px #0009,0 0 0 4px #e0b445;pointer-events:none;transition:all .35s ease}
+#qSpot::after{content:"";position:absolute;inset:-10px;border-radius:18px;border:3px solid #e0b445;animation:qpulse 1.4s ease-out infinite}
+@keyframes qpulse{from{opacity:.9;transform:scale(.96)}to{opacity:0;transform:scale(1.08)}}
+#qTip{position:fixed;z-index:61;width:min(320px,calc(100vw - 24px));background:var(--card);color:var(--ink);border-radius:16px;padding:16px;box-shadow:0 20px 50px #0005}
+#qTip b{font:800 18px 'Bricolage Grotesque',sans-serif;display:block;margin-bottom:4px}#qTip p{margin:0 0 12px;font-size:14px;color:var(--mute)}
+#qCv{position:fixed;inset:0;z-index:80;pointer-events:none}
+.qfly{position:fixed;z-index:81;font:800 28px 'Bricolage Grotesque',sans-serif;color:#e0b445;text-shadow:0 2px 10px #0006;pointer-events:none;animation:qfly 1.3s ease-out forwards}
+@keyframes qfly{from{opacity:0;transform:translate(-50%,10px) scale(.8)}20%{opacity:1;transform:translate(-50%,-10px) scale(1.1)}to{opacity:0;transform:translate(-50%,-90px) scale(1)}}
+#qIntro{position:fixed;inset:0;z-index:90;background:radial-gradient(circle at 50% 40%,#2d5b55,#0d1715 70%);color:#fff;display:grid;place-items:center;padding:24px;text-align:center;transition:opacity .5s}
+#qIntro.out{opacity:0;pointer-events:none}
+.clap{width:min(300px,70vw);margin:0 auto 22px;display:block;overflow:visible}
+.clap .stk{transform-origin:14px 62px;transform:rotate(-28deg);animation:qclap .55s cubic-bezier(.6,0,.3,1.4) .5s forwards}
+.clap.again .stk{animation:qclap2 .45s cubic-bezier(.6,0,.3,1.4) forwards}
+@keyframes qclap{to{transform:rotate(0)}}@keyframes qclap2{0%{transform:rotate(0)}40%{transform:rotate(-26deg)}100%{transform:rotate(0)}}
+#qIntro h1{font:800 clamp(34px,6vw,58px)/1.05 'Bricolage Grotesque',Inter,sans-serif;letter-spacing:-.02em;margin:0 0 12px}
+#qIntro p{font-size:17px;opacity:.88;max-width:30em;margin:0 auto 24px}
+#qIntro .row2{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.qbig{min-height:52px;padding:0 26px;border-radius:999px;border:0;font:700 17px Inter,sans-serif;cursor:pointer;background:#e0b445;color:#1d1f1e}.qghost{background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px #ffffff88}
+.qcert{background:#fbfaf6;color:#141816;border-radius:22px;padding:34px 28px;max-width:520px;box-shadow:0 30px 80px #0007;border:6px double #2d5b55}
+.qcert h2{font:800 34px/1.05 'Bricolage Grotesque',sans-serif;margin:8px 0}.qcert .nm{font:700 24px 'Bricolage Grotesque',sans-serif;border-bottom:2px solid #2d5b55;display:inline-block;padding:0 12px 4px;margin:10px 0}
+.qcert input{font:700 20px Inter,sans-serif;text-align:center;border:0;border-bottom:2px solid #2d5b55;background:transparent;width:100%;padding:6px;margin:10px 0;color:#141816}
+@media (prefers-reduced-motion:reduce){#qSpot::after,.clap .stk,.qfly{animation:none!important}.clap .stk{transform:none}}`;document.head.appendChild(st)})();
+const CLAP=`<svg class="clap" viewBox="0 0 220 170" aria-hidden="true"><g class="stk"><rect x="10" y="40" width="200" height="26" rx="4" fill="#f4f1e8"/><g fill="#1d1f1e">${[0,1,2,3,4].map(i=>`<polygon points="${22+i*40},40 ${44+i*40},40 ${34+i*40},66 ${12+i*40},66"/>`).join('')}</g></g><rect x="10" y="70" width="200" height="90" rx="8" fill="#1d1f1e"/><rect x="10" y="70" width="200" height="22" fill="#f4f1e8"/><g fill="#1d1f1e">${[0,1,2,3,4].map(i=>`<polygon points="${22+i*40},70 ${44+i*40},70 ${34+i*40},92 ${12+i*40},92"/>`).join('')}</g><g font-family="Bricolage Grotesque,Inter,sans-serif" fill="#f4f1e8" font-weight="700"><text x="22" y="118" font-size="13" opacity=".7">SCÈNE</text><text x="22" y="142" font-size="26">1</text><text x="88" y="118" font-size="13" opacity=".7">PRISE</text><text x="88" y="142" font-size="26">1</text><text x="150" y="118" font-size="13" opacity=".7">RÉGIE</text><text x="150" y="142" font-size="20" fill="#e0b445">Event</text></g><line x1="76" y1="100" x2="76" y2="152" stroke="#f4f1e8" stroke-opacity=".3"/><line x1="140" y1="100" x2="140" y2="152" stroke="#f4f1e8" stroke-opacity=".3"/></svg>`;
+function qRing(x){const p=x/560,c=2*Math.PI*15;return `<svg class="rg" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="#ffffff2a" stroke-width="4"/><circle cx="18" cy="18" r="15" fill="none" stroke="#e0b445" stroke-width="4" stroke-linecap="round" stroke-dasharray="${(c*p).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 18 18)"/><text x="18" y="22" text-anchor="middle" font-size="11" font-weight="800" fill="#fff" font-family="Inter,sans-serif">${Q.done.length}</text></svg>`}
+function qDraw(){let b=$('#qBtn');if(Q.hide){b?.remove();return}
+ if(!b){b=document.createElement('button');b.id='qBtn';b.type='button';b.setAttribute('aria-label','Ouvrir le guide de découverte');b.onclick=()=>qOpen();document.body.appendChild(b)}
+ const x=qXP();b.innerHTML=`${qRing(x)}<span>Guide · ${Q.done.length}/10<small>${esc(qRank(x)[1])}</small></span>`;
+ const p=$('#qPanel');if(p?.classList.contains('on'))qPanel()}
+function qPanel(){let p=$('#qPanel');if(!p){p=document.createElement('aside');p.id='qPanel';p.setAttribute('aria-label','Guide de découverte');document.body.appendChild(p)}
+ const x=qXP(),r=qRank(x),n=qNext(x);let ac='';
+ p.innerHTML=`<div class="qh" style="position:relative"><button class="qx" data-q="close" aria-label="Fermer">✕</button><h2>${esc(r[1])}</h2><div style="font-size:14px;opacity:.85">${x} XP${n?` · encore ${n[0]-x} XP pour devenir ${esc(n[1])}`:' · toutes les missions sont réussies'}</div><div class="qbar"><i style="width:${x/560*100}%"></i></div></div>
+ <div class="ql">${QM.map((m,i)=>{const ok=Q.done.includes(m.id),h=m.acte!==ac?`<div class="qa">${esc(m.acte)}</div>`:'';ac=m.acte;return h+`<div class="qm${ok?' ok':''}"><span class="n">${ok?'✓':i+1}</span><div><b>${esc(m.t)}</b><p>${esc(m.d)}</p>${ok?'':`<button class="btn s p" data-q="go" data-m="${m.id}">Y aller</button>`}</div><span class="xp">+${m.xp} XP</span></div>`}).join('')}
+ <div class="acts" style="margin-top:16px">${Q.done.length===10?'<button class="btn s p" data-q="cert">Voir mon diplôme</button>':''}<button class="btn s" data-q="intro">Revoir l'ouverture</button><button class="btn s" data-q="reset">Recommencer</button><button class="btn s" data-q="hide">Masquer le guide</button></div></div>`;
+ p.classList.add('on')}
+function qOpen(){qPanel()}
+function qClose(){$('#qPanel')?.classList.remove('on')}
+function qUnspot(){qCur=null;$('#qSpot')?.remove();$('#qTip')?.remove();removeEventListener('resize',qPlace)}
+let qCur=null;
+function qPlace(){const m=qCur;if(!m)return;const el=m.tg.split(',').map(s=>document.querySelector(s.trim())).find(e=>e&&e.offsetParent);if(!el){qUnspot();return}
+ el.scrollIntoView({block:'center',behavior:qReduce()?'auto':'smooth'});setTimeout(()=>{const r=el.getBoundingClientRect(),pad=8;let s=$('#qSpot');if(!s){s=document.createElement('div');s.id='qSpot';document.body.appendChild(s)}
+  Object.assign(s.style,{left:r.left-pad+'px',top:r.top-pad+'px',width:r.width+pad*2+'px',height:r.height+pad*2+'px'});
+  let t=$('#qTip');if(!t){t=document.createElement('div');t.id='qTip';t.setAttribute('role','dialog');document.body.appendChild(t)}
+  t.innerHTML=`<b>${esc(m.t)}</b><p>${esc(m.d)}</p><div class="acts"><button class="btn s p" data-q="okspot">Compris</button><span class="mute" style="font-size:13px;align-self:center">+${m.xp} XP</span></div>`;
+  const tw=t.offsetWidth,th=t.offsetHeight,below=r.bottom+16+th<innerHeight;t.style.top=(below?r.bottom+16:Math.max(12,r.top-16-th))+'px';t.style.left=Math.min(innerWidth-tw-12,Math.max(12,r.left))+'px'},qReduce()?0:380)}
+function qSpot(m){qUnspot();qCur=m;qClose();
+ if(m.run)m.run();else if(m.go&&!location.hash.startsWith('#'+m.go))location.hash=m.go;
+ setTimeout(()=>{qPlace();addEventListener('resize',qPlace)},m.run?300:350)}
+function qConfetti(n=160){if(qReduce())return;let c=$('#qCv');if(!c){c=document.createElement('canvas');c.id='qCv';document.body.appendChild(c)}
+ const g=c.getContext('2d'),W=c.width=innerWidth,H=c.height=innerHeight,cols=['#e0b445','#2d5b55','#5fa79c','#ffffff','#db2777','#2563eb'];
+ const P=Array.from({length:n},()=>({x:W/2+(Math.random()-.5)*W*.3,y:H*.55,vx:(Math.random()-.5)*14,vy:-Math.random()*16-6,s:6+Math.random()*7,r:Math.random()*6,vr:(Math.random()-.5)*.3,c:cols[Math.random()*cols.length|0]}));let f=0;
+ const step=()=>{g.clearRect(0,0,W,H);P.forEach(p=>{p.vy+=.45;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;g.save();g.translate(p.x,p.y);g.rotate(p.r);g.fillStyle=p.c;g.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);g.restore()});if(++f<110)requestAnimationFrame(step);else c.remove()};step()}
+function qFly(txt){const d=document.createElement('div');d.className='qfly';d.textContent=txt;const b=$('#qBtn')?.getBoundingClientRect();d.style.left=(b?b.left+b.width/2:innerWidth/2)+'px';d.style.top=(b?b.top-10:innerHeight/2)+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),1400)}
+function qWin(id){if(Q.done.includes(id)||Q.hide)return;const m=QM.find(x=>x.id===id);if(!m)return;const before=qRank(qXP());Q.done.push(id);qSave();if(qCur?.id===id)qUnspot();qDraw();qFly('+'+m.xp+' XP');qConfetti(70);
+ const after=qRank(qXP());if(Q.done.length===10)setTimeout(qCert,900);else if(after!==before){setTimeout(()=>{qConfetti(200);toast('Promotion : vous êtes '+after[1]+' !',4200)},700)}else toast('Mission réussie : '+m.t)}
+function qIntro(){qClose();const d=document.createElement('div');d.id='qIntro';d.setAttribute('role','dialog');d.setAttribute('aria-label','Bienvenue');
+ d.innerHTML=`<div>${CLAP}<h1>Bienvenue en régie.</h1><p>Dix missions, trois actes, une heure gagnée sur chaque événement. Passez de stagiaire à directeur technique en découvrant Event Slate sur vos vraies données.</p><div class="row2"><button class="qbig" data-q="action">Action !</button><button class="qbig qghost" data-q="later">Plus tard</button></div></div>`;
+ document.body.appendChild(d);Q.seen=true;qSave()}
+function qCert(){qClose();qUnspot();const d=document.createElement('div');d.id='qIntro';d.setAttribute('role','dialog');let nm='';try{nm=localStorage.getItem('pe.quest.name')||''}catch(e){}
+ d.innerHTML=`<div class="qcert"><div style="font:700 13px Inter,sans-serif;color:#2d5b55">Event Slate · ${new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}</div><h2>Directeur technique</h2><p style="margin:0;color:#5e6662">Ce diplôme est décerné à</p><input id="qName" value="${esc(nm)}" placeholder="Votre nom" aria-label="Votre nom"><p style="margin:6px 0 18px;color:#5e6662">pour avoir mené les dix missions de la régie : devis, équipe, transferts, badges, sécurité, feuille de route, assistant vocal et app installée.</p><div class="row2"><button class="qbig" data-q="certok">Au travail !</button></div></div>`;
+ document.body.appendChild(d);qConfetti(260);setTimeout(()=>qConfetti(200),700)}
+document.addEventListener('click',ev=>{
+ const a=ev.target.closest('[data-a]');if(a){const k=a.dataset.a;QM.forEach(m=>{if(m.act&&(m.act===k||m.act===k+':'+(a.dataset.k||'')))setTimeout(()=>qWin(m.id),k==='evCreate'?600:200)})}
+ const q=ev.target.closest('[data-q]');if(!q)return;const c=q.dataset.q;
+ if(c==='close')qClose();
+ if(c==='go')qSpot(QM.find(m=>m.id===q.dataset.m));
+ if(c==='okspot'){const m=qCur;qUnspot();if(m?.visit)qWin(m.id)}
+ if(c==='intro')qIntro();
+ if(c==='reset'){if(confirm('Recommencer le guide depuis la première mission ?')){Q.done=[];qSave();qDraw();qPanel()}}
+ if(c==='hide'){Q.hide=true;qSave();qClose();qDraw();toast('Guide masqué. Vous le retrouverez dans Réglages.');render()}
+ if(c==='later'){$('#qIntro')?.remove()}
+ if(c==='action'){const s=$('#qIntro .clap');s?.classList.add('again');setTimeout(()=>{const i=$('#qIntro');i?.classList.add('out');setTimeout(()=>i?.remove(),500);qSpot(QM.find(m=>!Q.done.includes(m.id))||QM[0])},qReduce()?0:500)}
+ if(c==='certok'){try{localStorage.setItem('pe.quest.name',$('#qName')?.value||'')}catch(e){}const i=$('#qIntro');i?.classList.add('out');setTimeout(()=>i?.remove(),500)}
+ if(c==='unhide'){Q.hide=false;qSave();qDraw();qOpen()}
+},true);
+addEventListener('keydown',e=>{if(e.key==='Escape'){qUnspot();qClose()}});
+function qCard(){return `<div class="card" style="max-width:720px;margin-top:18px"><h2>Guide de découverte</h2><p class="mute" style="margin-top:-6px">${Q.done.length} mission${Q.done.length>1?'s':''} sur 10 · ${qXP()} XP · ${esc(qRank(qXP())[1])}</p><div class="acts"><button class="btn p" data-q="unhide">Ouvrir le guide</button><button class="btn" data-q="intro">Revoir l'ouverture</button></div></div>`}
+function questAfter(){if(document.body.classList.contains('pe-lock'))return;
+ const h=location.hash.slice(1)||'suivi';if(Q.seen)QM.forEach(m=>{if(m.visit&&(h===m.visit||h.startsWith(m.visit+'-')))setTimeout(()=>{if(qCur?.id===m.id)return;const now=location.hash.slice(1)||'suivi';if(now===m.visit||now.startsWith(m.visit+'-'))qWin(m.id)},2500)});
+ if(!$('#qBtn')&&!Q.hide)qDraw();
+ if(!Q.seen&&!Q.hide&&!$('#qIntro'))setTimeout(()=>{if(!Q.seen&&!document.body.classList.contains('pe-lock'))qIntro()},700)}
 
 /* ---------- Écouteurs ---------- */
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b||b.tagName==='SELECT')return;const f=A[b.dataset.a];if(f){ev.preventDefault();ev.stopPropagation();f(b,ev)}});
