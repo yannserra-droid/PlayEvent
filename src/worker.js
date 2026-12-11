@@ -11,8 +11,9 @@ export default {
     // Site vitrine : eventslate.io (et www) affiche /site/, l'application reste sur app.eventslate.io
     const host = url.hostname;
     if (host === 'www.eventslate.io') return Response.redirect('https://eventslate.io' + url.pathname + url.search, 301);
-    if (host === 'eventslate.io' && (url.pathname === '/' || url.pathname === '/index.html')) {
-      return env.ASSETS.fetch(new Request(new URL('/site/', url), request));
+    if (host === 'eventslate.io' && !url.pathname.startsWith('/site/')) {
+      const path = url.pathname === '/' || url.pathname === '/index.html' ? '/site/' : '/site' + url.pathname;
+      return env.ASSETS.fetch(new Request(new URL(path + url.search, url), request));
     }
     return env.ASSETS.fetch(request);
   }

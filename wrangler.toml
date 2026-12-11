@@ -9,7 +9,7 @@ keep_vars = true
 [assets]
 directory = "./public"
 binding = "ASSETS"
-run_worker_first = ["/api/*", "/", "/index.html"]
+run_worker_first = true
 
 # Domaines (app.eventslate.io, eventslate.io, www.eventslate.io) : gérés dans le tableau de bord Cloudflare,
 # onglet Domaines du Worker. playevent.ispra-pro.workers.dev reste actif.
