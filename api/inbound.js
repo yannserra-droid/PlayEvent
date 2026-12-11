@@ -24,7 +24,7 @@ module.exports = async (req, res) => {
     if (!acc) return send(res, 200, { ignored: 'adresse non attribuée' });
     if (raw.length > 20e6) return send(res, 200, { ignored: 'message trop volumineux (20 Mo max)' });
     const m = parseRaw(raw);
-    await db('POST', '/inbound_emails', { account_id: acc.id, message_id: m.messageId || null, in_reply_to: m.inReplyTo || null, sender: m.from, recipient: m.to, subject: m.subject, date: m.date, snippet: m.text.replace(/\s+/g, ' ').slice(0, 200), body_text: m.text.slice(0, 60000), attachments: m.att, raw_b64: Buffer.from(raw, 'binary').toString('base64') }, { Prefer: 'resolution=ignore-duplicates' });
+    await db('POST', '/inbound_emails?on_conflict=account_id,message_id', { account_id: acc.id, message_id: m.messageId || null, in_reply_to: m.inReplyTo || null, sender: m.from, recipient: m.to, subject: m.subject, date: m.date, snippet: m.text.replace(/\s+/g, ' ').slice(0, 200), body_text: m.text.slice(0, 60000), attachments: m.att, raw_b64: Buffer.from(raw, 'binary').toString('base64') }, { Prefer: 'resolution=ignore-duplicates' });
     send(res, 200, { ok: true });
   } catch (e) { send(res, 500, { error: e.message }); }
 };

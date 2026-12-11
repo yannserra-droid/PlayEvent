@@ -3,6 +3,8 @@ name = "playevent"
 main = "src/worker.js"
 compatibility_date = "2026-01-01"
 compatibility_flags = ["nodejs_compat"]
+# Garde les variables saisies dans le tableau de bord Cloudflare à chaque déploiement
+keep_vars = true
 
 [assets]
 directory = "./public"

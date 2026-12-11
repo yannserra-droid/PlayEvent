@@ -65,3 +65,8 @@ create table if not exists shares (
   updated bigint not null
 );
 alter table shares enable row level security;
+
+-- Index des clés étrangères
+create index if not exists vtc_links_by_account on vtc_links(account_id);
+create index if not exists vtc_replies_by_account on vtc_replies(account_id, id desc);
+create index if not exists vtc_replies_by_link on vtc_replies(link_id);
