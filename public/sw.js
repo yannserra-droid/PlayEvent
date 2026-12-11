@@ -1,5 +1,5 @@
-// Service worker PlayEvent : l'application s'ouvre et fonctionne sans réseau ; les données restent sur l'appareil.
-const VERSION = 'pe-2026-12-11-2';
+// Service worker Event Slate : l'application s'ouvre et fonctionne sans réseau ; les données restent sur l'appareil.
+const VERSION = 'pe-2026-12-11-3';
 const SHELL = ['/', '/index.html', '/feuille.html', '/controle.html', '/xlroute.js', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png'];
 const CDN = /^https:\/\/(cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|fonts\.googleapis\.com|fonts\.gstatic\.com)\//;
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
@@ -15,8 +15,8 @@ self.addEventListener('fetch', e => {
   }
 });
 self.addEventListener('push', e => {
-  let d = {}; try { d = e.data.json(); } catch { d = { title: 'PlayEvent', body: e.data ? e.data.text() : '' }; }
-  e.waitUntil(self.registration.showNotification(d.title || 'PlayEvent', { body: d.body || '', icon: '/icons/icon-192.png', badge: '/icons/icon-192.png', tag: d.tag, data: { url: d.url || '/' } }));
+  let d = {}; try { d = e.data.json(); } catch { d = { title: 'Event Slate', body: e.data ? e.data.text() : '' }; }
+  e.waitUntil(self.registration.showNotification(d.title || 'Event Slate', { body: d.body || '', icon: '/icons/icon-192.png', badge: '/icons/icon-192.png', tag: d.tag, data: { url: d.url || '/' } }));
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close(); const url = (e.notification.data && e.notification.data.url) || '/';

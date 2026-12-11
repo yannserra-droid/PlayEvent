@@ -4,7 +4,7 @@ const XL_ST={Fait:['DCFCE7','166534'],'En cours':['FEF3C7','92400E'],'À faire':
 const xlTint=(hex,k)=>{const n=parseInt(hex,16),c=[n>>16,n>>8&255,n&255].map(v=>Math.round(v+(255-v)*k));return c.map(v=>v.toString(16).padStart(2,'0')).join('').toUpperCase()};
 function xlDom(name){return XL_DOM[name]||['334155','Rubrique']}
 async function xlRoute(ExcelJS,data){
-  const wb=new ExcelJS.Workbook();wb.creator='PlayEvent';wb.created=new Date();wb.title=data.title;
+  const wb=new ExcelJS.Workbook();wb.creator='Event Slate';wb.created=new Date();wb.title=data.title;
   const F='Aptos',FD='Aptos Display',ink='1F2A2E',mute='64748B',line='E2E8F0';
   const fill=c=>({type:'pattern',pattern:'solid',fgColor:{argb:'FF'+c}});
   const upd=data.updated?new Date(data.updated).toLocaleString('fr-FR',{dateStyle:'long',timeStyle:'short'}):'';

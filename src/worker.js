@@ -1,4 +1,4 @@
-// Cloudflare Workers (avec fichiers statiques) : /api/* passe par le serveur PlayEvent, le reste sert public/.
+// Cloudflare Workers (avec fichiers statiques) : /api/* passe par le serveur Event Slate, le reste sert public/.
 import '../functions/_node.js';
 import { onRequest } from '../functions/api/[[path]].js';
 export default {

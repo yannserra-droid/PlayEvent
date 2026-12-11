@@ -1,5 +1,5 @@
 // Passerelle « Gmail » de la version hébergée : mêmes outils et mêmes réponses que le connecteur Claude,
-// alimentés par Gmail (si connecté) et par les e-mails transférés vers l'adresse PlayEvent.
+// alimentés par Gmail (si connecté) et par les e-mails transférés vers l'adresse Event Slate.
 const { env, db, send, readBody, accountFromReq, gapi, parseRaw, decWords } = require('./_lib');
 const b64u = s => Buffer.from(s, 'utf8').toString('base64url');
 const hdr = (m, n) => (m.payload?.headers || []).find(h => h.name.toLowerCase() === n)?.value || '';
@@ -27,7 +27,7 @@ function mime({ from, to, cc, subject, body, attachments = [], inReplyTo, replyT
 async function deliver(a, m, threadId) {
   if (a.google_refresh) { const r = await gapi(a, 'messages/send', { method: 'POST', body: JSON.stringify({ raw: b64u(mime(m)), threadId }) }); return { id: r.id, threadId: r.threadId }; }
   if (!env('RESEND_API_KEY')) throw new Error('Envoi impossible : connectez Gmail dans Réglages → Messagerie.');
-  const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: 'Bearer ' + env('RESEND_API_KEY'), 'Content-Type': 'application/json' }, body: JSON.stringify({ from: `${a.nom} via PlayEvent <${a.alias}>`, to: [].concat(m.to), cc: m.cc, reply_to: a.email || a.alias, subject: m.subject, text: m.body, headers: m.inReplyTo ? { 'In-Reply-To': '<' + m.inReplyTo + '>' } : undefined, attachments: (m.attachments || []).map(x => ({ filename: x.filename, content: x.content })) }) });
+  const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: 'Bearer ' + env('RESEND_API_KEY'), 'Content-Type': 'application/json' }, body: JSON.stringify({ from: `${a.nom} via Event Slate <${a.alias}>`, to: [].concat(m.to), cc: m.cc, reply_to: a.email || a.alias, subject: m.subject, text: m.body, headers: m.inReplyTo ? { 'In-Reply-To': '<' + m.inReplyTo + '>' } : undefined, attachments: (m.attachments || []).map(x => ({ filename: x.filename, content: x.content })) }) });
   const j = await r.json(); if (!r.ok) throw new Error('Envoi : ' + (j.message || r.status)); return { id: j.id };
 }
 async function original(a, id) {

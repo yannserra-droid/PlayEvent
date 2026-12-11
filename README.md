@@ -1,9 +1,9 @@
-# PlayEvent — version hébergée
+# Event Slate — version hébergée
 
 Application de pilotage pour régisseurs (spectacle vivant, événementiel). Le front est `public/index.html` (fichier unique) ; le serveur est fait de fonctions Vercel dans `api/`.
 
 ## Ce que fait le serveur
-- **Adresse PlayEvent** : chaque régisseur crée dans *Réglages → Messagerie* une adresse personnelle (`prenom.nom.xxxxxx@in.playevent.fr`). Tout e-mail transféré vers cette adresse est stocké et analysé.
+- **Adresse Event Slate** : chaque régisseur crée dans *Réglages → Messagerie* une adresse personnelle (`prenom.nom.xxxxxx@in.playevent.fr`). Tout e-mail transféré vers cette adresse est stocké et analysé.
 - **Connexion Gmail** (OAuth Google) : lecture de la boîte, envoi des réponses et brouillons depuis l'adresse du régisseur.
 - **Passerelle `/api/mcp`** : expose les mêmes outils que le connecteur Gmail de Claude (`search_threads`, `get_thread`, `get_message`, `send_message`, `reply`, `forward`, `create_draft`). Les e-mails transférés et ceux de Gmail apparaissent ensemble, sans doublon.
 - **IA `/api/ai`**, fournisseur au choix : Mistral, Claude, OpenAI, Gemini ou tout service compatible OpenAI (dont un modèle open source sur votre serveur via Ollama). Chaque régisseur choisit dans *Réglages → IA* ; en cas de panne, bascule automatique sur une autre IA configurée ; consommation (appels, tokens) suivie par mois. Usages : : analyse des e-mails → projets à créer ou mettre à jour (*Messages → Projets détectés*), liste de courses, documents, devis, réponses rédigées.
@@ -26,7 +26,7 @@ Application de pilotage pour régisseurs (spectacle vivant, événementiel). Le 
 - `SUPABASE_SERVICE_KEY` : clé service_role du projet Supabase « playevent » (Paris).
 - `TOKEN_KEY` : 32 octets aléatoires en base64 (chiffrement des accès Gmail).
 - `VAPID_PRIVATE` : clé privée des notifications push (la clé publique est dans `wrangler.toml`).
-- Plus tard : `MISTRAL_API_KEY` (IA), `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` (Gmail), `INBOUND_DOMAIN` / `INBOUND_SECRET` (adresses PlayEvent).
+- Plus tard : `MISTRAL_API_KEY` (IA), `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` (Gmail), `INBOUND_DOMAIN` / `INBOUND_SECRET` (adresses Event Slate).
 
 ## Sécurité
 - Connexion obligatoire avec double authentification (mot de passe + code TOTP d'une application d'authentification), gérée par Supabase Auth ; le serveur refuse toute session qui n'a pas validé le second facteur.

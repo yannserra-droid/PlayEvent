@@ -26,7 +26,7 @@ module.exports = async (req, res) => {
     if (raw.length > 20e6) return send(res, 200, { ignored: 'message trop volumineux (20 Mo max)' });
     const m = parseRaw(raw);
     await db('POST', '/inbound_emails?on_conflict=account_id,message_id', { account_id: acc.id, message_id: m.messageId || null, in_reply_to: m.inReplyTo || null, sender: m.from, recipient: m.to, subject: m.subject, date: m.date, snippet: m.text.replace(/\s+/g, ' ').slice(0, 200), body_text: m.text.slice(0, 60000), attachments: m.att, raw_b64: Buffer.from(raw, 'binary').toString('base64') }, { Prefer: 'resolution=ignore-duplicates' });
-    await notify(acc.id, { title: 'Nouvel e-mail — ' + (m.from.replace(/<.*>/, '').trim() || 'PlayEvent'), body: m.subject || m.text.slice(0, 120), url: '/#messages', tag: 'mail' });
+    await notify(acc.id, { title: 'Nouvel e-mail — ' + (m.from.replace(/<.*>/, '').trim() || 'Event Slate'), body: m.subject || m.text.slice(0, 120), url: '/#messages', tag: 'mail' });
     send(res, 200, { ok: true });
   } catch (e) { send(res, 500, { error: e.message }); }
 };

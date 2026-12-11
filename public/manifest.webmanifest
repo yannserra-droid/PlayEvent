@@ -1,6 +1,6 @@
 {
-  "name": "PlayEvent — régie d'événements",
-  "short_name": "PlayEvent",
+  "name": "Event Slate — régie d'événements",
+  "short_name": "Event Slate",
   "description": "Pilotage de régie : plannings, équipes, transferts, prestataires, devis et feuilles de route.",
   "lang": "fr",
   "start_url": "/?source=app",
