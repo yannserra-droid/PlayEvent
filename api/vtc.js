@@ -37,5 +37,5 @@ module.exports = async (req, res) => {
       <label for="i">Immatriculation (facultatif)</label><input id="i" name="plaque">
       <label for="r">Message (facultatif)</label><textarea id="r" name="remarque" rows="2"></textarea>
       <div class="b"><button class="ok" name="statut" value="confirmé">Je confirme</button><button class="ko" name="statut" value="refusé" formnovalidate>Indisponible</button></div></form>`));
-  } catch (e) { send(res, 500, { error: e.message }); }
+  } catch (e) { send(res, e.code === 'mfa_required' ? 401 : 500, { code: e.code, error: e.message }); }
 };

@@ -9,5 +9,5 @@ module.exports = async (req, res) => {
     db('POST', '/ai_usage', { account_id: a.id, provider: r.provider, model: r.model, tokens_in: r.tin, tokens_out: r.tout }).catch(() => {});
     if (!b.json) return send(res, 200, { text: r.text, provider: r.provider });
     const m = r.text.match(/[\[{][\s\S]*[\]}]/); try { send(res, 200, { data: JSON.parse(m ? m[0] : r.text), provider: r.provider }); } catch { send(res, 502, { error: 'Réponse IA illisible' }); }
-  } catch (e) { send(res, 500, { error: e.message }); }
+  } catch (e) { send(res, e.code === 'mfa_required' ? 401 : 500, { code: e.code, error: e.message }); }
 };

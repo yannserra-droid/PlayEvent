@@ -21,11 +21,21 @@ function dec(s) { const [iv, tag, d] = s.split('.').map(x => Buffer.from(x, 'bas
 const sign = v => v + '.' + crypto.createHmac('sha256', env('TOKEN_KEY')).update(v).digest('base64url');
 const unsign = s => { const i = s.lastIndexOf('.'), v = s.slice(0, i); return sign(v) === s ? v : null; };
 
-async function accountFromReq(req) {
+// Session Supabase Auth : exige la double authentification (niveau aal2).
+async function userFromReq(req) {
   const h = req.headers.authorization || '', t = h.startsWith('Bearer ') ? h.slice(7) : '';
-  if (!t) return null;
-  const r = await db('GET', '/accounts?select=*&token_hash=eq.' + sha(t));
-  return r[0] || null;
+  if (!t || t.split('.').length !== 3) return null;
+  const r = await fetch(env('SUPABASE_URL').replace(/\/$/, '') + '/auth/v1/user', { headers: { apikey: env('SUPABASE_SERVICE_KEY'), Authorization: 'Bearer ' + t } });
+  if (!r.ok) return null;
+  const u = await r.json();
+  let claims = {}; try { claims = JSON.parse(Buffer.from(t.split('.')[1], 'base64url').toString('utf8')); } catch { }
+  if (claims.aal !== 'aal2') { const e = new Error('Double authentification requise'); e.code = 'mfa_required'; throw e; }
+  return { id: u.id, email: u.email };
+}
+async function accountFromReq(req) {
+  const u = await userFromReq(req); if (!u) return null;
+  const r = await db('GET', '/accounts?select=*&user_id=eq.' + u.id);
+  return r[0] ? { ...r[0], _user: u } : null;
 }
 function send(res, code, obj) { res.statusCode = code; res.setHeader('Content-Type', 'application/json; charset=utf-8'); res.setHeader('Cache-Control', 'no-store'); res.end(JSON.stringify(obj)); }
 async function readBody(req) { if (req.body && typeof req.body === 'object' && !Buffer.isBuffer(req.body)) return req.body; if (typeof req.body === 'string') { const s = req.body; if (/urlencoded/.test(req.headers['content-type'] || '')) return Object.fromEntries(new URLSearchParams(s)); try { return JSON.parse(s || '{}'); } catch { return {}; } } const chunks = []; for await (const c of req) chunks.push(c); const s = Buffer.concat(chunks).toString('utf8'); if (/urlencoded/.test(req.headers['content-type'] || '')) return Object.fromEntries(new URLSearchParams(s)); try { return JSON.parse(s || '{}'); } catch { return {}; } }
@@ -50,4 +60,4 @@ async function gapi(acc, path, opt = {}) {
   const r = await fetch('https://gmail.googleapis.com/gmail/v1/users/me/' + path, { ...opt, headers: { Authorization: 'Bearer ' + t, 'Content-Type': 'application/json', ...(opt.headers || {}) } });
   const j = await r.json().catch(() => ({})); if (!r.ok) { const e = new Error('Gmail : ' + (j.error?.message || r.status)); if (r.status === 401) e.code = 'needs_reauth'; throw e; } return j;
 }
-module.exports = { env, db, sha, enc, dec, sign, unsign, accountFromReq, send, readBody, parseRaw, decWords, googleToken, gapi, crypto };
+module.exports = { userFromReq, env, db, sha, enc, dec, sign, unsign, accountFromReq, send, readBody, parseRaw, decWords, googleToken, gapi, crypto };

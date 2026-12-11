@@ -15,3 +15,9 @@ run_worker_first = ["/api/*"]
 [[kv_namespaces]]
 binding = "SHARES"
 id = "dbcc9d3d741c46648d588fbc0b7aca31"
+
+# Réglages publics (les clés secrètes se saisissent dans Cloudflare : SUPABASE_SERVICE_KEY, TOKEN_KEY…)
+[vars]
+SUPABASE_URL = "https://mnmrhcpzqqvjtacpxcwm.supabase.co"
+SUPABASE_PUBLISHABLE_KEY = "sb_publishable_-eKiXGjRgh9pqQxbzBjE4w_fWwNX02Z"
+PUBLIC_URL = "https://playevent.ispra-pro.workers.dev"

@@ -71,5 +71,5 @@ module.exports = async (req, res) => {
     const b = await readBody(req);
     if (b.server !== 'Gmail' || !T[b.tool]) return send(res, 400, { code: 'blocked_by_policy', error: 'Outil non disponible dans la version hébergée' });
     send(res, 200, { payload: await T[b.tool](a, b.input || {}) });
-  } catch (e) { send(res, e.code === 'needs_reauth' ? 401 : 500, { code: e.code, error: e.message }); }
+  } catch (e) { send(res, e.code === 'needs_reauth' || e.code === 'mfa_required' ? 401 : 500, { code: e.code, error: e.message }); }
 };

@@ -1,6 +1,6 @@
 // Feuille de route partagée en direct avec les partenaires (lien secret, lecture seule).
 // Stockage : Cloudflare KV (liaison SHARES) si disponible, sinon table Supabase « shares ».
-const { db, sha, send, readBody, crypto, env } = require('./_lib');
+const { db, sha, send, readBody, crypto, env, userFromReq } = require('./_lib');
 const KV = () => (globalThis.__bindings || {}).SHARES || null;
 async function load(t) {
   if (KV()) { const v = await KV().get('s:' + t); return v ? JSON.parse(v) : null; }
@@ -27,6 +27,7 @@ module.exports = async (req, res) => {
       }
       return send(res, 200, { ...s.data, updated: s.updated });
     }
+    if (!(await userFromReq(req))) return send(res, 401, { error: 'Connectez-vous pour partager' });
     const b = await readBody(req);
     if (req.method === 'DELETE') { const s = await load(String(b.token || '')); if (!s || s.keyHash !== sha(b.key || '')) return send(res, 403, { error: 'Clé invalide' }); await drop(b.token); return send(res, 200, { ok: true }); }
     if (!b.data || !Array.isArray(b.data.sheets)) return send(res, 400, { error: 'Données manquantes' });
@@ -38,5 +39,5 @@ module.exports = async (req, res) => {
     await store(token, { keyHash: sha(key), data: b.data, updated });
     const base = env('PUBLIC_URL') || 'https://' + req.headers.host;
     send(res, 200, { token, key: b.token ? undefined : key, url: base + '/feuille?t=' + token, updated });
-  } catch (e) { send(res, 500, { error: e.message }); }
+  } catch (e) { send(res, e.code === 'mfa_required' ? 401 : 500, { code: e.code, error: e.message }); }
 };
