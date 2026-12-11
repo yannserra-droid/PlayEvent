@@ -471,7 +471,7 @@ function render(){
   if(!S.cfg.vtcSeeded&&(store==='db'||store==='local')&&!S.demo){const ev=S.events.find(x=>/nuits du lauragais/i.test(x.nom));if(ev){const[n,m]=seedVtc(ev);S.cfg.vtcSeeded=1;save();setTimeout(()=>toast(`VTC d'exemple insérés dans « ${ev.nom} » : ${m} prestataire(s) de transport`,6000),300)}}
   const h=(location.hash||'#suivi').slice(1).split('?')[0].split('-');view=NAV.some(n=>n[0]===h[0])?h[0]:'suivi';sub=h.slice(1).join('-');
   const e=ensure(E());
-  renderMobile();applyTheme();if(typeof accrAfter==='function')setTimeout(accrAfter,0);if(typeof questAfter==='function')setTimeout(questAfter,0);
+  renderMobile();applyTheme();if(typeof accrAfter==='function')setTimeout(accrAfter,0);if(typeof questAfter==='function')setTimeout(questAfter,0);if(typeof regisAfter==='function')setTimeout(regisAfter,0);
   $('#links').innerHTML=NAV.map(([k,l])=>`<a href="#${k}" class="${k===view?'on':''}">${l}</a>`).join('');
   $('#nr').innerHTML=`<button class="asstb" data-a="asstOpen" aria-label="Assistant" title="Assistant (dictée)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>`+`<select data-a="pick" aria-label="Événement">${S.events.map(x=>`<option value="${x.id}" ${x.id===e.id?'selected':''}>${esc(x.nom)}</option>`).join('')}<option value="__new">+ Nouvel événement</option></select><span style="color:#cfd3d1" aria-hidden="true">${I.bell}</span><span class="me">${av(S.cfg.nom||'Régie',30)}<span>${esc(S.cfg.nom||'Régisseur')}</span></span>`;
   $('#view').innerHTML=(window.claude||HOSTED?'':'<div class="card" style="margin:-20px 0 22px;padding:12px 16px;border-color:var(--amb-i);font-size:13px"><b>Version autonome</b> — les données restent dans ce navigateur. Gmail, l\'IA, les agendas Google et le stockage de fichiers ne fonctionnent que dans la version ouverte depuis Claude.</div>')+(V[view]||V.suivi)()+(S.demo?'<p class="mute" style="font-size:12px;margin-top:28px">Données d\'exemple, rien n\'est enregistré tant que vous ne modifiez rien.</p>':'')+`<p class="mute" style="font-size:12px">${store==='db'?'Enregistré dans votre compte Claude':store==='local'?'Enregistré dans ce navigateur':store==='ro'?'Lecture seule : base injoignable':'Aperçu'}</p>`;
@@ -493,7 +493,7 @@ V.suivi=()=>{const e=E(),tot=e.presta.reduce((s,x)=>s+(+x.montant||0),0),val=e.p
   wait=e.devis.filter(d=>d.st===1).reduce((s,d)=>s+(+d.montant||0),0),eng=e.presta.filter(x=>/Accord|Confirmé/.test(x.st)).length,law=PHASES.flatMap(p=>p.k).filter(t=>t[2]),lawd=law.filter(t=>e.done[t[0]]).length,
   nights=e.hotels.reduce((s,h)=>{const a=pd(h.arrivee),b=pd(h.depart);return s+(a&&b?Math.max(0,Math.round((b-a)/864e5))*(+h.chambres||0):0)},0),T=todo();
   const K=(l,v,chip,tone)=>`<div class="card kpi"><div class="lab">${l}</div><b>${v}</b>${chip?`<span class="pill ${tone}">${chip}</span>`:''}</div>`;
-  return PH('Mon suivi',evSub(),`<button class="btn" data-a="aiPoint">Point d'avancement IA</button><button class="btn" data-a="shareOpen">Partager en ligne${E().share?.on?' · en direct':''}</button><button class="btn p" data-a="xls" data-key="global">Exporter la feuille de route</button>`)+
+  return PH('Mon suivi',evSub(),`<button class="btn" data-a="rgPoint">Faire le point avec Régis</button><button class="btn" data-a="aiPoint">Point d'avancement IA</button><button class="btn" data-a="shareOpen">Partager en ligne${E().share?.on?' · en direct':''}</button><button class="btn p" data-a="xls" data-key="global">Exporter la feuille de route</button>`)+
   `<div class="kpis">${K('Jour J',jx(),fd(e.date),'bl')}${K('Prestataires',eng+' / '+e.presta.length,I.up+' '+e.presta.filter(x=>x.st==='Confirmé').length+' confirmés','ok')}${K('Budget validé',eur(val),tot?Math.round(100*val/tot)+' % du total':'—','ok')}${K('Équipe',e.team.length,e.team.filter(t=>!t.hotel).length+' sans hôtel',e.team.some(t=>!t.hotel)?'wa':'ok')}${K('Obligations',lawd+' / '+law.length,I.dn+' '+(law.length-lawd)+' restantes',law.length-lawd?'ko':'ok')}</div>
   <div id="aiout"></div>
   <div class="g2"><div class="card"><h2>À faire maintenant</h2>${T.length?T.slice(0,9).map(t=>`<div class="row"><span class="pill ${t[0]}" style="width:10px;height:10px;padding:0"></span><div class="grow">${esc(t[1])}</div><button class="btn s ${t[0]==='ko'?'p':''}" ${t[3]}>${t[2]}</button></div>`).join('')+(T.length>9?`<p class="mute" style="font-size:13px">+ ${T.length-9} autres actions dans les menus.</p>`:''):'<div class="empty">Tout est à jour.</div>'}</div>
@@ -2017,7 +2017,7 @@ function budSheet(){const e=E(),B=bud(e),R=budActual(e);return{name:'Budget',hea
 /* ---------- Assistant vocal : dicter une consigne, Event Slate la range au bon endroit ---------- */
 let asst={txt:'',busy:false,res:null,rec:null,listen:false};
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-A.asstOpen=()=>{asst={txt:'',busy:false,res:null,rec:null,listen:false};asstDraw();if(SR)setTimeout(()=>A.asstMic(),250)};
+A.asstOpen=()=>{asst={txt:'',busy:false,res:null,rec:null,listen:false};if(typeof rgOpen==='function'){rgOpen();return}asstDraw();if(SR)setTimeout(()=>A.asstMic(),250)};
 function asstDraw(){const r=asst.res;drawer('Assistant',`<p class="mute" style="margin-top:0">Dites ou tapez une consigne, par exemple : « ajoute un retour hôtel pour Marc à minuit samedi », « Léa travaille de 9 h à 18 h vendredi en montage », « ajoute 3 packs d'eau aux courses », « à quelle heure arrive Camille ? »</p>
   <div style="display:flex;gap:10px;align-items:flex-start"><button class="btn ${asst.listen?'p':''}" data-a="asstMic" aria-label="${asst.listen?'Arrêter la dictée':'Dicter'}" style="min-width:52px;min-height:52px;border-radius:50%;justify-content:center" ${SR?'':'disabled title="Dictée non disponible dans ce navigateur"'}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
   <textarea id="asTxt" rows="3" style="flex:1" placeholder="${asst.listen?'Je vous écoute…':'Votre consigne'}">${esc(asst.txt)}</textarea></div>
@@ -2046,7 +2046,7 @@ Types d'actions possibles :
 Réponds en JSON : {"reponse":"phrase courte pour le régisseur","actions":[…]}. N'invente pas de personnes absentes du contexte : signale-le dans la réponse.`)}
   catch(e){asst.res={reponse:'Je n\'ai pas pu traiter la consigne : '+(e.message||'IA indisponible'),actions:[]}}asst.busy=false;asstDraw()};
 function asstLabel(a){const d=x=>x?fd(x):'';switch(a.type){case'transfert':return `Transfert ${d(a.jour)} à ${a.h||'?'} : ${a.de||'?'} → ${a.vers||'?'}${(a.passagers||[]).length?' ('+a.passagers.join(', ')+')':''}`;case'horaire':return `Horaire de ${a.personne} ${d(a.jour)} : ${a.de||'?'} – ${a.a||'?'}${a.etiquette?' · '+a.etiquette:''}`;case'course':return 'Courses : '+a.texte;case'repas':return `Repas ${a.service||''} ${d(a.jour)} à ${a.heure||'?'}${a.nb?' · '+a.nb+' couverts':''}`;case'planning':return `Planning ${d(a.jour)} ${a.h||''} : ${a.quoi}${a.qui?' ('+a.qui+')':''}`;case'note':return 'Note au journal : '+a.texte;default:return JSON.stringify(a)}}
-A.asstApply=()=>{const e=E(),acts=(asst.res?.actions||[]).filter((a,i)=>$(`[data-asa="${i}"]`)?.checked),who=n=>e.team.find(t=>norm(t.nom)===norm(n||''))||e.team.find(t=>n&&norm(t.nom).includes(norm(n)));let ok=0,miss=[];
+A.asstApply=()=>{const e=E(),acts=(asst.res?.actions||[]).filter((a,i)=>(document.querySelector(`#rgWin.on [data-asa="${i}"]`)||$(`[data-asa="${i}"]`))?.checked),who=n=>e.team.find(t=>norm(t.nom)===norm(n||''))||e.team.find(t=>n&&norm(t.nom).includes(norm(n)));let ok=0,miss=[];
   for(const a of acts){if(a.type==='transfert'){trs(e).push({id:uid(),type:'Transfert',st:'À organiser',jour:a.jour||e.date,h:a.h||'',eta:'',from:a.de||'',to:a.vers||'',pax:(a.passagers||[]).map(who).filter(Boolean).map(t=>t.id),ref:'',veh:'VTC',drv:'',note:a.note||'Ajouté par l\'assistant'});ok++}
    else if(a.type==='horaire'){const t=who(a.personne);if(!t){miss.push(a.personne);continue}const L=labels().find(l=>norm(l.nom)===norm(a.etiquette||''));shs(e).push({id:uid(),tid:t.id,jour:a.jour||e.date,type:'shift',etiq:L?.id||labels()[0]?.id,de:a.de||'',a:a.a||'',pauses:[],repas:'',note:a.note||''});ok++}
    else if(a.type==='course'){addItems([parseLine(a.texte,'')],'Assistant',{merge:true});ok++}
@@ -2177,7 +2177,7 @@ const QM=[
  {id:'accr',acte:'Acte II · Monter l\'équipe',t:'Imprimer les badges',d:'Un badge par personne, avec ses zones et un QR code signé que les agents scannent sur leur téléphone.',xp:60,go:'accreditations',tg:'.ph [data-a="accrPdf"]',act:'accrPdf'},
  {id:'secu',acte:'Acte III · Jour J',t:'Passer la commission de sécurité',d:'Fiche sécurité, plans annotés, contrôles et main courante, exportés en PDF pour la commission.',xp:50,go:'securite',tg:'.ph h1',visit:'securite'},
  {id:'share',acte:'Acte III · Jour J',t:'Envoyer la feuille de route',d:'Un Excel en couleurs et une page en ligne que vos partenaires consultent, toujours à jour.',xp:60,go:'suivi',tg:'[data-a="shareOpen"]',act:'shareOpen'},
- {id:'asst',acte:'Acte III · Jour J',t:'Donner un ordre à la voix',d:'Touchez le micro et dictez : « Ajoute deux techniciens lumière samedi de 14 h à 2 h ».',xp:70,tg:'.asstb',act:'asstOpen'},
+ {id:'asst',acte:'Acte III · Jour J',t:'Faire connaissance avec Régis',d:'Votre assistant de régie : parlez-lui ou écrivez-lui, par exemple « Ajoute deux techniciens lumière samedi de 14 h à 2 h ».',xp:70,tg:'#rgBtn',act:'rgopen'},
  {id:'app',acte:'Acte III · Jour J',t:'Emporter la régie',d:'Installez Event Slate sur l\'écran d\'accueil de votre téléphone : Face ID, notifications, mode hors ligne.',xp:60,go:'reglages',tg:'[data-a="pwaInstall"],.ph h1',act:'pwaInstall',visit:window.claude?'reglages':null}];
 const QR=[[0,'Stagiaire régie'],[100,'Assistant régie'],[250,'Régisseur plateau'],[400,'Régisseur général'],[560,'Directeur technique']];
 let Q={seen:false,done:[],hide:false};try{Q=Object.assign(Q,JSON.parse(localStorage.getItem('pe.quest.v1')||'{}'))}catch(e){}
@@ -2282,6 +2282,125 @@ function questAfter(){if(document.body.classList.contains('pe-lock'))return;
  const h=location.hash.slice(1)||'suivi';if(Q.seen)QM.forEach(m=>{if(m.visit&&(h===m.visit||h.startsWith(m.visit+'-')))setTimeout(()=>{if(qCur?.id===m.id)return;const now=location.hash.slice(1)||'suivi';if(now===m.visit||now.startsWith(m.visit+'-'))qWin(m.id)},2500)});
  if(!$('#qBtn')&&!Q.hide)qDraw();
  if(!Q.seen&&!Q.hide&&!$('#qIntro'))setTimeout(()=>{if(!Q.seen&&!document.body.classList.contains('pe-lock'))qIntro()},700)}
+
+/* ---------- Régis : l'assistant de régie animé (voix du navigateur, gratuite) ---------- */
+const RG={open:false,full:false,log:[],busy:false,state:'idle',voice:true,rec:null,res:null};
+try{RG.voice=localStorage.getItem('pe.regis.voice')!=='0'}catch(e){}
+(()=>{const st=document.createElement('style');st.textContent=`
+#rgBtn{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:31;width:72px;height:72px;border-radius:50%;border:0;background:#fff;box-shadow:0 10px 30px #0003;cursor:pointer;padding:0;display:grid;place-items:center}
+#rgBtn svg{width:64px;height:64px}#rgBtn:hover{transform:translateY(-2px)}
+#qBtn{right:auto!important;left:16px}
+@media(max-width:700px){#rgBtn{bottom:calc(72px + env(safe-area-inset-bottom));width:62px;height:62px}#rgBtn svg{width:56px;height:56px}#qBtn{left:12px}}
+body.pe-lock #rgBtn,body.mn-on #rgBtn{display:none}
+#rgWin{position:fixed;right:16px;bottom:16px;z-index:46;width:min(400px,calc(100vw - 24px));height:min(640px,calc(100vh - 32px));background:var(--card);color:var(--ink);border-radius:26px;box-shadow:0 30px 80px #0005;display:flex;flex-direction:column;overflow:hidden;transform:translateY(20px) scale(.96);opacity:0;pointer-events:none;transition:all .28s cubic-bezier(.2,.9,.3,1.2)}
+#rgWin.on{transform:none;opacity:1;pointer-events:auto}
+@media(max-width:700px){#rgWin{right:0;bottom:0;width:100vw;height:100dvh;border-radius:0}}
+#rgWin.full{right:0;bottom:0;width:100vw;height:100dvh;border-radius:0;background:radial-gradient(circle at 50% 28%,#eef7f3,var(--card) 60%)}
+#rgWin.full .rgTop{background:none;padding-top:clamp(18px,5vh,56px)}#rgWin.full .rgAv{width:min(300px,42vh);height:min(300px,42vh)}#rgWin.full .rgName{font-size:30px}#rgWin.full .rgSt{font-size:15px}
+#rgWin.full .rgLog,#rgWin.full .rgChips,#rgWin.full .rgIn{width:min(760px,100%);margin:0 auto}#rgWin.full .rgM{font-size:17px}
+#rgWin.full .rgIn{border-top:0;padding-bottom:calc(24px + env(safe-area-inset-bottom))}#rgWin.full .rgIn textarea{font-size:17px}
+.rgTop .fs{position:absolute;top:10px;right:56px;width:40px;height:40px;border-radius:12px;border:0;background:#0000000d;cursor:pointer;color:var(--ink);display:grid;place-items:center}
+@media(max-width:700px){.rgTop .fs{display:none}}
+.rgTop{position:relative;background:linear-gradient(180deg,#eaf5f1,var(--card));padding:12px 14px 4px;display:flex;flex-direction:column;align-items:center}
+.rgTop .x{position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:12px;border:0;background:#0000000d;cursor:pointer;font-size:17px;color:var(--ink)}
+.rgTop .snd{position:absolute;top:10px;left:10px;width:40px;height:40px;border-radius:12px;border:0;background:#0000000d;cursor:pointer;color:var(--ink);display:grid;place-items:center}
+.rgAv{width:150px;height:150px}
+.rgName{font:800 19px 'Bricolage Grotesque',Inter,sans-serif;letter-spacing:-.01em}
+.rgSt{font-size:13px;color:var(--mute);min-height:18px}
+.rgLog{flex:1;overflow-y:auto;padding:10px 14px;display:flex;flex-direction:column;gap:8px}
+.rgM{max-width:86%;padding:9px 13px;border-radius:18px;font-size:15px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.rgM.r{background:var(--soft);border-bottom-left-radius:6px;align-self:flex-start}
+.rgM.u{background:var(--nav);color:#fff;border-bottom-right-radius:6px;align-self:flex-end}
+.rgAct{align-self:stretch;border:1px solid var(--line);border-radius:16px;padding:10px 12px;font-size:14px}
+.rgAct label{display:flex;gap:8px;align-items:flex-start;padding:4px 0;cursor:pointer}.rgAct input{width:18px;height:18px;margin-top:2px;accent-color:var(--teal)}
+.rgChips{display:flex;gap:6px;overflow-x:auto;padding:4px 14px 8px;scrollbar-width:none}
+.rgChips button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 12px;font:500 13.5px Inter,sans-serif;cursor:pointer}
+.rgIn{display:flex;gap:8px;padding:10px 12px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);align-items:flex-end}
+.rgIn textarea{flex:1;resize:none;font:16px Inter,sans-serif;border:1px solid var(--line);border-radius:18px;padding:10px 14px;background:var(--bg);color:var(--ink);max-height:120px;min-height:46px}
+.rgIn button{width:46px;height:46px;border-radius:50%;border:0;cursor:pointer;display:grid;place-items:center;flex:none}
+.rgMic{background:var(--soft);color:var(--ink)}.rgMic.on{background:#e0b445;color:#1d1f1e;animation:rgp 1.2s ease-in-out infinite}
+.rgSend{background:var(--nav);color:#fff}.rgSend:disabled{opacity:.4}
+@keyframes rgp{50%{box-shadow:0 0 0 8px #e0b44544}}
+.rg .bd{transform-origin:100px 150px;animation:rgbr 3.4s ease-in-out infinite}
+@keyframes rgbr{50%{transform:scale(1.015,.985) translateY(1px)}}
+.rg .ey{transform-box:fill-box;transform-origin:center;transition:transform .25s}
+.rg.blink .ey{transform:scaleY(.12)}
+.rg.think .eyes{transform:translate(4px,-5px);transition:transform .3s}.rg .eyes{transition:transform .3s}
+.rg .dots{opacity:0;transition:opacity .2s}.rg.think .dots{opacity:1}
+.rg .dots circle{animation:rgd 1s ease-in-out infinite}.rg .dots circle:nth-child(2){animation-delay:.15s}.rg .dots circle:nth-child(3){animation-delay:.3s}
+@keyframes rgd{50%{transform:translateY(-4px)}}
+.rg .mo{opacity:0}.rg.talk .mo{opacity:1}.rg.talk .ms{opacity:0}
+.rg.listen .mic{animation:rgm 1s ease-in-out infinite}@keyframes rgm{50%{r:7}}
+.rg.listen .bd{animation:rglis 1.6s ease-in-out infinite}@keyframes rglis{50%{transform:rotate(-3deg)}}
+.rg.happy .bd{animation:rgh .5s ease-in-out 2}@keyframes rgh{50%{transform:translateY(-10px) scale(1.03)}}
+.rg .hand{transform-box:fill-box;transform-origin:center}.rg.happy .hand.r{animation:rgw .4s ease-in-out 3}@keyframes rgw{50%{transform:translate(4px,-10px) rotate(-20deg)}}
+@media (prefers-reduced-motion:reduce){.rg *{animation:none!important}}`;document.head.appendChild(st)})();
+function rgSvg(cls='rgAv'){return `<svg class="${cls} rg" viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="rgSk" cx="40%" cy="32%" r="75%"><stop offset="0" stop-color="#ffe7d3"/><stop offset=".7" stop-color="#ffcfaa"/><stop offset="1" stop-color="#f6b58c"/></radialGradient></defs>
+<ellipse cx="100" cy="186" rx="50" ry="8" fill="#000" opacity=".1"/>
+<g class="bd"><circle cx="100" cy="112" r="68" fill="url(#rgSk)"/>
+<path d="M88 46c2-10 14-12 16-4 6-8 16-2 12 6" fill="none" stroke="#5b4636" stroke-width="5" stroke-linecap="round"/>
+<path d="M38 104a62 62 0 0 1 124 0" fill="none" stroke="#2d5b55" stroke-width="9" stroke-linecap="round"/>
+<rect x="26" y="92" width="22" height="34" rx="11" fill="#2d5b55"/><rect x="152" y="92" width="22" height="34" rx="11" fill="#2d5b55"/>
+<path d="M40 124c4 20 22 30 40 28" fill="none" stroke="#2d5b55" stroke-width="5" stroke-linecap="round"/><circle class="mic" cx="82" cy="152" r="6" fill="#e0b445"/>
+<ellipse cx="66" cy="128" rx="11" ry="7" fill="#ff8f8f" opacity=".45"/><ellipse cx="134" cy="128" rx="11" ry="7" fill="#ff8f8f" opacity=".45"/>
+<g class="eyes"><g class="ey"><ellipse cx="80" cy="108" rx="7.5" ry="10" fill="#2b2320"/><circle cx="82.5" cy="104" r="2.6" fill="#fff"/></g><g class="ey"><ellipse cx="120" cy="108" rx="7.5" ry="10" fill="#2b2320"/><circle cx="122.5" cy="104" r="2.6" fill="#fff"/></g></g>
+<path class="ms" d="M90 132q10 9 20 0" fill="none" stroke="#2b2320" stroke-width="4" stroke-linecap="round"/>
+<g class="mo"><ellipse cx="100" cy="135" rx="10" ry="8" fill="#5a2a2a"/><ellipse cx="100" cy="139" rx="6" ry="3" fill="#ff8f8f"/></g>
+<circle class="hand l" cx="44" cy="166" r="11" fill="#ffcfaa"/><circle class="hand r" cx="156" cy="166" r="11" fill="#ffcfaa"/></g>
+<g class="dots" fill="#2d5b55"><circle cx="146" cy="40" r="5"/><circle cx="162" cy="32" r="5"/><circle cx="178" cy="24" r="5"/></g></svg>`}
+const rgAll=()=>document.querySelectorAll('.rg');
+function rgState(s){RG.state=s;rgAll().forEach(g=>{g.classList.remove('think','talk','listen','happy');if(s!=='idle'&&s!=='speak')g.classList.add(s)});
+ const t=$('#rgSt');if(t)t.textContent={idle:'Prêt à vous aider',listen:'Je vous écoute…',think:'Je réfléchis…',speak:'',happy:'C\'est fait !'}[s]??''}
+setInterval(()=>{rgAll().forEach(g=>{g.classList.add('blink');setTimeout(()=>g.classList.remove('blink'),140)})},3800);
+function rgVoice(){const V=speechSynthesis?.getVoices?.()||[];const fr=V.filter(v=>/^fr/i.test(v.lang));return fr.find(v=>/Thomas|Amélie|Audrey|Google|Denise|Henri|Paul/i.test(v.name))||fr[0]||null}
+function rgSay(txt){if(!RG.voice||!('speechSynthesis' in window)||!txt){rgMouth(Math.min(5000,txt.length*55));return}
+ try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt.replace(/[«»]/g,''));u.lang='fr-FR';const v=rgVoice();if(v)u.voice=v;u.rate=1.04;u.pitch=1.08;
+  let iv=null;u.onstart=()=>{rgState('speak');let o=0;iv=setInterval(()=>{o^=1;rgAll().forEach(g=>g.classList.toggle('talk',!!o))},140)};
+  u.onboundary=()=>{rgAll().forEach(g=>{g.classList.add('talk');setTimeout(()=>g.classList.remove('talk'),110)})};
+  u.onend=u.onerror=()=>{clearInterval(iv);rgAll().forEach(g=>g.classList.remove('talk'));if(RG.state==='speak')rgState('idle')};speechSynthesis.speak(u)}catch(e){rgMouth(2000)}}
+function rgMouth(ms){rgState('speak');let o=0;const iv=setInterval(()=>{o^=1;rgAll().forEach(g=>g.classList.toggle('talk',!!o))},150);setTimeout(()=>{clearInterval(iv);rgAll().forEach(g=>g.classList.remove('talk'));rgState('idle')},ms)}
+function rgBtn(){if($('#rgBtn'))return;const b=document.createElement('button');b.id='rgBtn';b.type='button';b.setAttribute('aria-label','Parler à Régis, l\'assistant');b.innerHTML=rgSvg('');b.onclick=()=>{rgOpen();if(typeof qWin==='function')setTimeout(()=>qWin('asst'),300)};document.body.appendChild(b)}
+function rgGreet(){const e=E(),j=e.date?Math.round((pd(e.date)-pd(todayIso()))/864e5):null;const h=new Date().getHours();
+ return `${h<18?'Bonjour':'Bonsoir'} ! Je suis Régis, votre assistant de régie.${j!=null?` ${j>0?'J-'+j:j===0?'C\'est le jour J':'J+'+(-j)} pour ${e.nom}.`:''} Posez-moi une question ou donnez-moi une consigne : un horaire, un transfert, une course…`}
+function rgOpen(full){if(full!==undefined)RG.full=!!full;let w=$('#rgWin');if(!w){w=document.createElement('section');w.id='rgWin';w.setAttribute('aria-label','Régis, assistant de régie');document.body.appendChild(w)}
+ if(!RG.log.length)RG.log.push({who:'r',t:rgGreet()});w.classList.toggle('full',RG.full);rgDraw();w.classList.add('on');RG.open=true;setTimeout(()=>$('#rgTxt')?.focus(),300);
+ if(RG.log.length===1)setTimeout(()=>rgSay(RG.log[0].t),350)}
+function rgClose(){$('#rgWin')?.classList.remove('on');RG.open=false;try{speechSynthesis.cancel()}catch(e){}RG.rec?.stop?.()}
+const RGCH=['Où en est le projet ?','Qu\'est-ce qui presse aujourd\'hui ?','Qui arrive demain, et à quelle heure ?','Ajoute 3 packs d\'eau aux courses','Léa travaille de 9 h à 18 h vendredi en montage'];
+function rgDraw(){const w=$('#rgWin');if(!w)return;const r=RG.res;
+ w.innerHTML=`<div class="rgTop"><button class="snd" data-rg="snd" aria-label="${RG.voice?'Couper la voix':'Activer la voix'}">${RG.voice?'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>':'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6"/></svg>'}</button><button class="fs" data-rg="full" aria-label="${RG.full?'Réduire':'Plein écran'}" title="${RG.full?'Réduire':'Faire le point en plein écran'}">${RG.full?'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>':'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>'}</button><button class="x" data-rg="close" aria-label="Fermer">✕</button>${rgSvg()}<div class="rgName">Régis</div><div class="rgSt" id="rgSt" aria-live="polite"></div></div>
+ <div class="rgLog" id="rgLog">${RG.log.map(m=>`<div class="rgM ${m.who}">${esc(m.t)}</div>`).join('')}${r&&r.actions?.length?`<div class="rgAct"><b>Je propose :</b>${r.actions.map((a,i)=>`<label><input type="checkbox" data-asa="${i}" checked><span>${esc(asstLabel(a))}</span></label>`).join('')}<div class="acts" style="margin-top:8px"><button class="btn s p" data-rg="apply">Valider</button><button class="btn s" data-rg="cancel">Annuler</button></div></div>`:''}</div>
+ ${RG.log.length<3?`<div class="rgChips">${RGCH.map(c=>`<button data-rgc="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:''}
+ <div class="rgIn"><button class="rgMic${RG.state==='listen'?' on':''}" data-rg="mic" aria-label="Parler" ${SR?'':'disabled title="Dictée indisponible ici : utilisez le micro du clavier"'}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><textarea id="rgTxt" rows="1" placeholder="Écrivez à Régis…" aria-label="Message pour Régis"></textarea><button class="rgSend" data-rg="send" aria-label="Envoyer" ${RG.busy?'disabled':''}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>`;
+ rgState(RG.state);const L=$('#rgLog');L.scrollTop=L.scrollHeight}
+async function rgAsk(t){t=(t||'').trim();if(!t||RG.busy)return;RG.log.push({who:'u',t});RG.res=null;RG.busy=true;rgState('think');rgDraw();
+ const hist=RG.log.slice(-7,-1).map(m=>(m.who==='u'?'Régisseur : ':'Régis : ')+m.t).join('\n');
+ let r;try{r=await aiJson(`Tu es Régis, l'assistant de régie chaleureux et efficace de l'application Event Slate. Tu vouvoies le régisseur. Réponses courtes (2 phrases maximum, 4 pour un point d'avancement), naturelles à l'oral, sans liste ni symbole.
+Contexte de l'événement (JSON) : ${JSON.stringify(asstCtx())}
+Avancement du projet (phases, prestataires, devis, équipe) : ${ctx()}
+Aujourd'hui : ${todayIso()}, soit ${jx()} avant l'événement.
+Pour « où en est le projet », fais un point clair en 3 ou 4 phrases : avancement, ce qui est bloqué ou en retard, la prochaine priorité.
+Échanges précédents :
+${hist||'(aucun)'}
+Message du régisseur : « ${t} »
+Si c'est une question, réponds à partir du contexte uniquement ; si l'information manque, dis-le simplement. Si c'est une consigne, propose les actions à appliquer. Dates AAAA-MM-JJ déduites des jours de l'événement, heures HH:MM, noms exacts de l'équipe, des hôtels et des lieux.
+Types d'actions : {"type":"transfert","jour":"","h":"","de":"","vers":"","passagers":["nom"],"note":""} · {"type":"horaire","personne":"nom","jour":"","de":"","a":"","etiquette":"","note":""} · {"type":"course","texte":""} · {"type":"repas","jour":"","service":"","heure":"","lieu":"","nb":0} · {"type":"planning","jour":"","h":"","quoi":"","qui":""} · {"type":"note","texte":""}
+Réponds en JSON : {"reponse":"ta phrase","actions":[…]}. N'invente personne.`)}catch(e){r={reponse:'Je n\'arrive pas à joindre l\'intelligence artificielle pour le moment. Réessayez dans un instant.',actions:[]}}
+ RG.busy=false;RG.res=r;RG.log.push({who:'r',t:r.reponse||(r.actions?.length?'Voici ce que je propose :':'D\'accord.')});rgState('idle');rgDraw();rgSay(RG.log[RG.log.length-1].t)}
+function rgMic(){if(!SR)return;if(RG.rec){RG.rec.stop();return}try{speechSynthesis.cancel()}catch(e){}const r=new SR();r.lang='fr-FR';r.interimResults=true;r.continuous=false;RG.rec=r;let txt='';
+ r.onresult=ev=>{txt='';for(const x of ev.results)txt+=x[0].transcript;const ta=$('#rgTxt');if(ta)ta.value=txt};
+ r.onerror=ev=>{if(ev.error==='not-allowed'||ev.error==='service-not-allowed')toast('Micro refusé : autorisez-le, ou écrivez à Régis',5000)};
+ r.onend=()=>{RG.rec=null;rgState('idle');$('.rgMic')?.classList.remove('on');if(txt.trim())rgAsk(txt)};try{r.start();rgState('listen');$('.rgMic')?.classList.add('on')}catch(e){RG.rec=null}}
+document.addEventListener('click',ev=>{const c=ev.target.closest('[data-rgc]');if(c){rgAsk(c.dataset.rgc);return}
+ const b=ev.target.closest('[data-rg]');if(!b)return;const k=b.dataset.rg;
+ if(k==='close')rgClose();if(k==='full'){RG.full=!RG.full;$('#rgWin').classList.toggle('full',RG.full);rgDraw()}if(k==='send'){const ta=$('#rgTxt');rgAsk(ta.value)}if(k==='mic')rgMic();
+ if(k==='snd'){RG.voice=!RG.voice;try{localStorage.setItem('pe.regis.voice',RG.voice?'1':'0')}catch(e){}if(!RG.voice)try{speechSynthesis.cancel()}catch(e){}rgDraw()}
+ if(k==='cancel'){RG.res=null;RG.log.push({who:'r',t:'Très bien, j\'annule.'});rgDraw()}
+ if(k==='apply'){asst.res=RG.res;const n=(RG.res?.actions||[]).filter((a,i)=>$(`#rgWin [data-asa="${i}"]`)?.checked).length;A.asstApply();RG.res=null;RG.log.push({who:'r',t:n?`C'est fait : ${n} action${n>1?'s':''} ajoutée${n>1?'s':''}.`:'Rien n\'a été ajouté.'});rgDraw();rgState('happy');rgSay(RG.log[RG.log.length-1].t);setTimeout(()=>{if(RG.state==='happy')rgState('idle')},1400)}});
+document.addEventListener('keydown',ev=>{if(ev.target.id==='rgTxt'&&ev.key==='Enter'&&!ev.shiftKey){ev.preventDefault();rgAsk(ev.target.value)}if(ev.key==='Escape'&&RG.open)rgClose()});
+if('speechSynthesis' in window)try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{}}catch(e){}
+A.rgPoint=()=>{rgOpen(true);setTimeout(()=>rgAsk('Où en est le projet ?'),500)};
+function regisAfter(){if(!document.body.classList.contains('pe-lock'))rgBtn()}
 
 /* ---------- Écouteurs ---------- */
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b||b.tagName==='SELECT')return;const f=A[b.dataset.a];if(f){ev.preventDefault();ev.stopPropagation();f(b,ev)}});
