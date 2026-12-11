@@ -2340,55 +2340,40 @@ body.pe-lock #rgBtn,body.mn-on #rgBtn{display:none}
 .rg .hand{transform-box:fill-box;transform-origin:center}.rg .hand{transform-box:view-box}.rg.happy .hand.r{animation:rgw .45s ease-in-out 3;transform-origin:144px 186px}@keyframes rgw{50%{transform:rotate(-28deg)}}@keyframes rgw{50%{transform:translate(4px,-10px) rotate(-20deg)}}
 @media (prefers-reduced-motion:reduce){.rg *{animation:none!important}}`;document.head.appendChild(st)})();
 function rgSvg(cls='rgAv'){return `<svg class="${cls} rg" viewBox="0 0 200 220" aria-hidden="true"><defs>
-<filter id="rgB2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2"/></filter>
-<filter id="rgB6" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="6"/></filter>
-<radialGradient id="rgSk" cx="40%" cy="32%" r="75%"><stop offset="0" stop-color="#ffe9da"/><stop offset=".6" stop-color="#ffcdab"/><stop offset="1" stop-color="#eaa47c"/></radialGradient>
-<radialGradient id="rgHood" cx="38%" cy="18%" r="95%"><stop offset="0" stop-color="#5fc7a8"/><stop offset=".45" stop-color="#2f9c80"/><stop offset="1" stop-color="#17614f"/></radialGradient>
-<radialGradient id="rgHoodIn" cx="50%" cy="20%" r="80%"><stop offset="0" stop-color="#1c6f5c"/><stop offset="1" stop-color="#0f4a3d"/></radialGradient>
-<radialGradient id="rgCap" cx="34%" cy="20%" r="90%"><stop offset="0" stop-color="#62686d"/><stop offset=".3" stop-color="#2d3236"/><stop offset="1" stop-color="#0b0d0e"/></radialGradient>
-<linearGradient id="rgVis" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#555b60"/><stop offset=".55" stop-color="#22262a"/><stop offset="1" stop-color="#0e1012"/></linearGradient>
-<linearGradient id="rgBand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a8086"/><stop offset="1" stop-color="#2a2e31"/></linearGradient>
-<radialGradient id="rgCup" cx="32%" cy="26%" r="85%"><stop offset="0" stop-color="#6c7277"/><stop offset=".45" stop-color="#2c3034"/><stop offset="1" stop-color="#0d0f11"/></radialGradient>
-<radialGradient id="rgEye" cx="42%" cy="30%" r="75%"><stop offset="0" stop-color="#4b3a33"/><stop offset=".55" stop-color="#1f1714"/><stop offset="1" stop-color="#0c0908"/></radialGradient>
-<linearGradient id="rgHair" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a5038"/><stop offset="1" stop-color="#4a2e20"/></linearGradient>
-<path id="rgArc" d="M66 58Q100 47 134 58"/></defs>
-<ellipse cx="100" cy="214" rx="56" ry="6" fill="#0b2a22" opacity=".22" filter="url(#rgB6)"/>
+<linearGradient id="rgSk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6cfb4"/><stop offset="1" stop-color="#e3ab8a"/></linearGradient>
+<linearGradient id="rgTee" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2f32"/><stop offset="1" stop-color="#15181a"/></linearGradient>
+<linearGradient id="rgCap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34383b"/><stop offset="1" stop-color="#16191b"/></linearGradient>
+<linearGradient id="rgVis" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c3033"/><stop offset="1" stop-color="#0f1112"/></linearGradient>
+<path id="rgArc" d="M72 56Q100 49 128 56"/></defs>
+<ellipse cx="100" cy="216" rx="60" ry="4" fill="#0b2a22" opacity=".10"/>
 <g class="bd">
-<path d="M40 218c0-30 18-50 44-54h32c26 4 44 24 44 54Z" fill="url(#rgHood)"/>
-<path d="M70 166c6 10 18 15 30 15s24-5 30-15c-8-4-19-6-30-6s-22 2-30 6Z" fill="url(#rgHoodIn)"/>
-<path d="M62 170c8 12 22 18 38 18s30-6 38-18" fill="none" stroke="#7fd8bd" stroke-width="5" stroke-linecap="round" opacity=".55"/>
-<path d="M88 184v14M112 184v14" stroke="#f0c25a" stroke-width="3" stroke-linecap="round"/><circle cx="88" cy="200" r="2.6" fill="#f0c25a"/><circle cx="112" cy="200" r="2.6" fill="#f0c25a"/>
-<path d="M58 190c8-10 18-16 28-18" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".14" filter="url(#rgB2)" fill="none"/>
-<g class="hand l"><ellipse cx="52" cy="206" rx="12" ry="11" fill="url(#rgHood)"/><circle cx="54" cy="212" r="7.5" fill="url(#rgSk)"/></g>
-<g class="hand r"><ellipse cx="148" cy="206" rx="12" ry="11" fill="url(#rgHood)"/><circle cx="146" cy="212" r="7.5" fill="url(#rgSk)"/></g>
-<ellipse cx="100" cy="164" rx="30" ry="6" fill="#0b2a22" opacity=".35" filter="url(#rgB2)"/>
-<circle cx="100" cy="108" r="60" fill="url(#rgSk)"/>
-<ellipse cx="100" cy="150" rx="44" ry="12" fill="#d98a62" opacity=".28" filter="url(#rgB6)"/>
-<ellipse cx="70" cy="110" rx="16" ry="10" fill="#fff" opacity=".35" filter="url(#rgB6)"/>
-<path d="M46 92c4 10 2 20 4 30 6-8 10-17 12-26ZM154 92c-4 10-2 20-4 30-6-8-10-17-12-26Z" fill="url(#rgHair)"/>
-<path d="M62 96c4 6 10 9 17 9-2-4-3-7-3-10ZM124 95c0 3-1 6-3 10 7 0 13-3 17-9Z" fill="url(#rgHair)"/>
-<ellipse cx="100" cy="100" rx="58" ry="8" fill="#5a2e1a" opacity=".38" filter="url(#rgB6)"/>
-<path d="M34 84C33 46 62 22 100 21c38 1 67 25 66 63-19-7-44-10-66-10s-47 3-66 10Z" fill="url(#rgCap)"/>
-<path d="M100 22v50M70 76C68 52 80 34 100 23M130 76c2-24-10-42-30-53" fill="none" stroke="#000" stroke-width="1.1" opacity=".35"/>
-<path d="M56 40c10-9 22-14 36-15" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".16" filter="url(#rgB2)" fill="none"/>
-<text font-family="Bricolage Grotesque,Inter,Arial,sans-serif" font-weight="800" font-size="15" letter-spacing="1.6" fill="#f6f3ec"><textPath href="#rgArc" startOffset="50%" text-anchor="middle">SLATE</textPath></text>
-<path d="M84 64q16-3.5 32 0" fill="none" stroke="#f0c25a" stroke-width="2.4" stroke-linecap="round"/>
-<path d="M34 84c22-9 46-12 66-12s44 3 66 12c-6 12-32 19-66 19s-60-7-66-19Z" fill="url(#rgVis)"/>
-<path d="M48 84c15-5 34-7 52-7" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".18" filter="url(#rgB2)" fill="none"/>
-<path d="M31 104C27 52 58 12 100 12s73 40 69 92" fill="none" stroke="url(#rgBand)" stroke-width="7" stroke-linecap="round"/>
-<path d="M36 70C44 36 70 16 100 16" fill="none" stroke="#fff" stroke-width="1.6" opacity=".35" stroke-linecap="round"/>
-<rect x="22" y="96" width="22" height="36" rx="11" fill="url(#rgCup)"/><rect x="156" y="96" width="22" height="36" rx="11" fill="url(#rgCup)"/>
-<ellipse cx="29" cy="108" rx="2.6" ry="7" fill="#fff" opacity=".3" filter="url(#rgB2)"/>
-<circle cx="33" cy="125" r="2" fill="#f0c25a"/>
-<g class="brows" stroke="#5a3626" stroke-width="3" stroke-linecap="round" fill="none"><path class="bl" d="M70 111q8-4 15-1"/><path class="brr" d="M115 110q7-3 15 1"/></g>
-<g class="eyes"><g class="ey"><ellipse cx="79" cy="127" rx="9.5" ry="12" fill="url(#rgEye)"/><ellipse cx="82.5" cy="121.5" rx="3.6" ry="4" fill="#fff"/><circle cx="76" cy="132" r="1.6" fill="#fff" opacity=".75"/></g><g class="ey"><ellipse cx="121" cy="127" rx="9.5" ry="12" fill="url(#rgEye)"/><ellipse cx="124.5" cy="121.5" rx="3.6" ry="4" fill="#fff"/><circle cx="118" cy="132" r="1.6" fill="#fff" opacity=".75"/></g></g>
-<ellipse cx="100" cy="140" rx="3.4" ry="2.4" fill="#e9986f"/>
-<ellipse cx="62" cy="144" rx="10" ry="6" fill="#ff9a8a" opacity=".22" filter="url(#rgB2)"/><ellipse cx="138" cy="144" rx="10" ry="6" fill="#ff9a8a" opacity=".22" filter="url(#rgB2)"/>
-<path class="ms" d="M92 149q8 6 16 0" fill="none" stroke="#6a3328" stroke-width="3" stroke-linecap="round"/>
-<g class="mo"><ellipse cx="100" cy="151" rx="7.5" ry="6.5" fill="#6b2f2a"/><ellipse cx="100" cy="154.5" rx="4.4" ry="2.2" fill="#ff9a93"/></g>
-<path d="M33 128c4 12 20 18 44 17" fill="none" stroke="#1d2124" stroke-width="3" stroke-linecap="round"/><ellipse class="mic" cx="81" cy="145" rx="7" ry="5.6" fill="#24282b"/><ellipse cx="79" cy="143" rx="2.2" ry="1.4" fill="#fff" opacity=".35"/>
+<path d="M30 220c2-30 20-46 46-52l24 10 24-10c26 6 44 22 46 52Z" fill="url(#rgTee)"/>
+<path d="M44 196c6-12 16-20 30-25" stroke="#fff" stroke-width="3" opacity=".07" fill="none" stroke-linecap="round"/>
+<path d="M86 148h28v24c-4 6-9 9-14 9s-10-3-14-9Z" fill="#dca084"/>
+<path d="M86 156c8 6 20 6 28 0v-8H86Z" fill="#c4876a" opacity=".7"/>
+<path d="M78 168c6 8 14 12 22 12s16-4 22-12" fill="none" stroke="#3a3f43" stroke-width="3"/>
+<path d="M100 62c29 0 44 20 44 48 0 30-18 52-44 54-26-2-44-24-44-54 0-28 15-48 44-48Z" fill="url(#rgSk)"/>
+<path d="M60 124c4 20 18 36 40 38 22-2 36-18 40-38-6 10-14 14-22 14-6 0-11-3-18-3s-12 3-18 3c-8 0-16-4-22-14Z" fill="#6b4a3a" opacity=".16"/>
+<path d="M56 96c0 12 2 22 5 30l3-24ZM144 96c0 12-2 22-5 30l-3-24Z" fill="#3b2a22"/>
+<path d="M53 104c-4 0-6 6-5 12 1 7 5 10 9 9Z" fill="#dca084"/><path d="M147 104c4 0 6 6 5 12-1 7-5 10-9 9Z" fill="#dca084"/>
+<path d="M52 98c-6 0-8 6-8 14s2 16 8 16h4V98Z" fill="#1d2023"/><path d="M148 98c6 0 8 6 8 14s-2 16-8 16h-4V98Z" fill="#1d2023"/>
+<path d="M47 104c0 6 0 12 1 16" stroke="#fff" stroke-width="1.4" opacity=".18" stroke-linecap="round"/>
+<path d="M52 82C52 50 72 32 100 32s48 18 48 50c-14-5-31-7-48-7s-34 2-48 7Z" fill="url(#rgCap)"/>
+<path d="M100 33v42M78 78c-2-20 6-36 22-45M122 78c2-20-6-36-22-45" stroke="#000" stroke-width="1" opacity=".35" fill="none"/>
+<circle cx="100" cy="33" r="3.2" fill="#2a2e31"/>
+<text font-family="Inter,Arial,sans-serif" font-weight="700" font-size="11.5" letter-spacing="1.8" fill="#ecE8df"><textPath href="#rgArc" startOffset="50%" text-anchor="middle">SLATE</textPath></text>
+<path d="M88 61q12-2 24 0" stroke="#e0b445" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+<path d="M48 82c16-6 34-9 52-9s36 3 52 9c-4 8-26 13-52 13s-48-5-52-13Z" fill="url(#rgVis)"/>
+<path d="M58 88c12 3 26 5 42 5s30-2 42-5" stroke="#000" stroke-width="5" opacity=".22" fill="none" stroke-linecap="round"/>
+<g class="brows" stroke="#3b2a22" stroke-width="3.2" stroke-linecap="round" fill="none"><path class="bl" d="M72 106q8-3 17 0"/><path class="brr" d="M111 106q9-3 17 0"/></g>
+<g class="eyes"><g class="ey"><path d="M73 116q8-6 16 0q-8 4-16 0Z" fill="#fbf7f2"/><circle cx="81" cy="115.6" r="3.4" fill="#3a2a22"/><circle cx="82" cy="114.6" r="1" fill="#fff"/><path d="M72.5 115.5q8.5-6.5 17 0" stroke="#2c201b" stroke-width="1.6" fill="none" stroke-linecap="round"/></g><g class="ey"><path d="M111 116q8-6 16 0q-8 4-16 0Z" fill="#fbf7f2"/><circle cx="119" cy="115.6" r="3.4" fill="#3a2a22"/><circle cx="120" cy="114.6" r="1" fill="#fff"/><path d="M110.5 115.5q8.5-6.5 17 0" stroke="#2c201b" stroke-width="1.6" fill="none" stroke-linecap="round"/></g></g>
+<path d="M100 118v14q-1 4-6 4" stroke="#c4876a" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M95 136q5 2 10 0" stroke="#c4876a" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".7"/>
+<path class="ms" d="M89 145q11 6 22 0" fill="none" stroke="#7a3d32" stroke-width="2.6" stroke-linecap="round"/>
+<g class="mo"><path d="M90 144q10 0 20 0q-2 9-10 9t-10-9Z" fill="#5e2a25"/><path d="M93 149q7 3 14 0" stroke="#e98a83" stroke-width="2" fill="none" stroke-linecap="round"/></g>
+<path d="M48 126c4 12 18 20 34 20" fill="none" stroke="#1d2023" stroke-width="2.4" stroke-linecap="round"/><ellipse class="mic" cx="84" cy="146" rx="4.6" ry="3.6" fill="#1d2023"/>
 </g>
-<g class="dots" fill="#2aa77f"><circle cx="154" cy="24" r="5"/><circle cx="170" cy="16" r="5"/><circle cx="186" cy="8" r="5"/></g></svg>`}
+<g class="dots" fill="#2aa77f"><circle cx="152" cy="40" r="4"/><circle cx="165" cy="32" r="4"/><circle cx="178" cy="24" r="4"/></g></svg>`}
 const rgAll=()=>document.querySelectorAll('.rg');
 function rgState(s){RG.state=s;rgAll().forEach(g=>{g.classList.remove('think','talk','listen','happy');if(s!=='idle'&&s!=='speak')g.classList.add(s)});
  const t=$('#rgSt');if(t&&t.classList.contains('sfSt')){t.innerHTML='<i></i>'+({idle:'Prêt à faire le point',listen:'Je vous écoute',think:'Je réfléchis',speak:'Je parle',happy:'C\'est fait'}[s]||'')}else if(t)t.textContent={idle:'Prêt à vous aider',listen:'Je vous écoute…',think:'Je réfléchis…',speak:'',happy:'C\'est fait !'}[s]??''}
