@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Event Slate</title>
+<meta name="claude:search" content="Site de présentation d'Event Slate, logiciel de régie pour les événements live, festivals et salles. On y suit le récit d'une veille de festival, puis on joue une démonstration : analyse d'un devis reçu par e-mail, transfert VTC calculé, contrôle d'accréditation sur smartphone et budget en temps réel. Ressemble à une conduite de spectacle et à une page produit SaaS.">
+<meta name="description" content="Event Slate, la régie de votre événement sur une seule ardoise : prestataires, équipes, transferts, sécurité, accréditations, feuilles de route et paie des intermittents.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion : page produit pour des pros du spectacle, franche et concrète
+   IDEA la conduite de régie : une liste d'horaires suspendus, chaque ligne passe au « top »
+   PICTURE la conduite de la veille d'un festival, qui s'allume ligne à ligne ; puis une démo jouable
+   COLOUR vert régie #2d5b55 en grands aplats, ivoire, moutarde #e0b445 pour le « top », rouge refus
+   TYPE Bricolage Grotesque (la marque) + Inter
+   LAYOUT laptop : titre en haut sur toute la largeur, conduite dessous ; téléphone : titre, conduite, boutons */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf6,#0f1513);--ink:light-dark(#141816,#eef1ef);--mute:light-dark(#5e6662,#a3aca8);--line:light-dark(#e3e1da,#26302d);--card:light-dark(#fff,#161e1b);--soft:light-dark(#f1efe8,#1a2320);--g:#2d5b55;--gd:#173a35;--mu:#e0b445;--mui:#1d1f1e;--ok:light-dark(#11734f,#6fe0b0);--okb:light-dark(#d9f6e9,#1d3b31);--ko:light-dark(#c62f2f,#ff8a8a);--kob:light-dark(#ffe5e5,#3a1c1c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.logo{font-family:'Bricolage Grotesque',Inter,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0;text-wrap:balance}
+h2{font-size:clamp(32px,4.4vw,48px);font-weight:800}h3{font-size:22px;font-weight:700}
+p{margin:0}a{color:inherit}.in{max-width:1240px;margin:0 auto}
+.band{padding:clamp(44px,6vw,96px) max(5vw,16px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;font:600 16px Inter,sans-serif;text-decoration:none;border:0;cursor:pointer;white-space:nowrap}
+.btn:focus-visible,button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid var(--mu);outline-offset:2px}
+.b1{background:var(--mu);color:var(--mui)}.b1:hover{background:#ecc35a}.b2{background:transparent;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}.b2:hover{background:#ffffff14}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.nav{position:sticky;top:0;z-index:20;background:var(--gd);color:#fff;padding:0 max(5vw,16px)}
+.nav .in{display:flex;align-items:center;gap:22px;height:64px}
+.logo{font-weight:800;font-size:22px;background:#fff;color:var(--gd);padding:4px 10px;border-radius:9px;text-decoration:none}
+.nl{display:flex;gap:20px;flex:1;font-size:15px}.nl a{text-decoration:none;opacity:.85}.nl a:hover{opacity:1}
+.nav .btn{min-height:40px;padding:0 16px;font-size:15px}
+@media(max-width:860px){.nl{display:none}.nav .in{justify-content:space-between}.hide-s{display:none}}
+</style>
+<header class="nav"><div class="in">
+ <a class="logo" href="#top" aria-label="Event Slate, accueil">Event Slate</a>
+ <nav class="nl" aria-label="Sections"><a href="#recit">Le récit</a><a href="#demo">Démo</a><a href="#modules">Modules</a><a href="#confiance">Sécurité</a><a href="#tarifs">Tarifs</a><a href="#faq">Questions</a></nav>
+ <a class="btn b2 hide-s" href="https://app.eventslate.io">Se connecter</a>
+ <a class="btn b1" href="#demo">Jouer la démo</a>
+</div></header>
+
+<style>
+.hero{background:var(--g);color:#fff;padding-bottom:0}
+.hero h1{max-width:13em}.hero .sub{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:40px;align-items:end;margin-top:22px}
+.hero h1{font-size:clamp(42px,6.2vw,76px);font-weight:800}
+.hero .lede{font-size:18px;max-width:34em;opacity:.92}
+.hero .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;font-size:14px}
+.facts b{display:block;font:800 30px 'Bricolage Grotesque',sans-serif;color:var(--mu)}
+.board{margin-top:44px;background:var(--gd);border-radius:22px 22px 0 0;padding:20px clamp(14px,2.4vw,28px) 8px}
+.bh{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;opacity:.85;padding-bottom:12px;border-bottom:1px solid #ffffff22}
+.bh strong{font-family:'Bricolage Grotesque',sans-serif;font-size:18px;opacity:1}
+.cue{display:grid;grid-template-columns:5.2em minmax(0,1fr) auto;gap:14px;align-items:center;padding:13px 0;border-bottom:1px solid #ffffff18}
+.cue time{font:700 26px 'Bricolage Grotesque',sans-serif;font-variant-numeric:tabular-nums}
+.cue .w{font-size:16px}.cue .w small{display:block;font-size:13.5px;opacity:.72}
+.st{font-size:13px;font-weight:700;border-radius:999px;padding:5px 12px;white-space:nowrap;background:#ffffff1c;transition:background .35s,color .35s}
+.st.go{background:var(--mu);color:var(--mui)}.st.done{background:#6fe0b0;color:#0c2a20}
+.cue.now time{color:var(--mu)}
+@media(max-width:860px){.hero .sub{grid-template-columns:minmax(0,1fr)}.facts b{font-size:24px}.cue{grid-template-columns:4.2em minmax(0,1fr)}.cue time{font-size:21px}.st{grid-column:2;justify-self:start}}
+</style>
+<section class="band hero" id="top"><div class="in">
+ <div class="top">
+  <h1>Tout ce qui se passe avant le top.</h1>
+  <div class="sub"><div>
+   <p class="lede">Event Slate rassemble la régie d'un événement sur une seule ardoise : devis des prestataires, équipes et intermittents, transferts, plan de sécurité, accréditations, feuilles de route et paie. Pour les régisseurs de festivals, de salles et de tournées.</p>
+   <div class="cta"><a class="btn b1" href="#demo">Jouer la démo, 3 minutes</a><a class="btn b2" href="https://app.eventslate.io">Créer un compte</a></div>
+  </div>
+  <div class="facts" aria-label="En bref"><div><b>19</b>modules reliés entre eux</div><div><b>Paris</b>hébergement des données</div><div><b>Hors ligne</b>le contrôle d'accès marche sans réseau</div></div>
+ </div></div>
+ <div class="board" aria-label="Exemple de conduite, la veille d'un festival">
+  <div class="bh"><strong>Les Nuits du Lauragais · J-1</strong><span>Prairie des Fêtes · vendredi 25 juin · exemple</span></div>
+  <div id="cues"></div>
+ </div>
+</div></section>
+
+<style>
+.story{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:clamp(28px,5vw,72px)}
+.story .intro p{font-size:18px;margin-top:16px;color:var(--mute)}
+.story .intro{position:sticky;top:96px;align-self:start}
+.ch{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:18px;padding:22px 0;border-top:2px solid var(--ink)}
+.ch .t{font:800 30px 'Bricolage Grotesque',sans-serif;color:var(--g)}
+:root[data-theme=dark] .ch .t{color:#5fa79c}
+.ch h3{margin-bottom:8px}.ch .pb{color:var(--mute)}.ch .fx{margin-top:10px;padding-left:14px;border-left:3px solid var(--mu)}
+@media(max-width:860px){.story{grid-template-columns:minmax(0,1fr)}.story .intro{position:static}}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .ch .t{color:#5fa79c}}
+</style>
+<section class="band" id="recit"><div class="in story">
+ <div class="intro"><h2>Vendredi, 23 h 47. La tête d'affiche atterrit demain à 9 h 10.</h2><p>Tout régisseur connaît cette nuit-là : quarante onglets ouverts, un tableur par sujet, des réponses perdues dans les e-mails. Voici la même préparation, quand tout tient sur une ardoise.</p></div>
+ <div>
+  <div class="ch"><span class="t">J-90</span><div><h3>Les devis arrivent par e-mail</h3><p class="pb">Douze prestataires, trois relances chacun, des montants recopiés à la main dans un tableur.</p><p class="fx">L'IA lit les e-mails, reconnaît le devis, l'attache au bon prestataire et met le budget à jour. Vous validez d'un clic, la production reçoit le bon pour accord.</p></div></div>
+  <div class="ch"><span class="t">J-30</span><div><h3>L'équipe se monte</h3><p class="pb">Intermittents, techniciens, artistes : qui arrive quand, qui dort où, qui a signé sa DPAE.</p><p class="fx">Plannings par personne, hôtels, DPAE et portail équipe. Chacun voit ses horaires sur son téléphone, sans appeler la régie.</p></div></div>
+  <div class="ch"><span class="t">J-7</span><div><h3>La feuille de route part chez les partenaires</h3><p class="pb">Un PDF envoyé lundi, déjà faux mardi.</p><p class="fx">Un Excel en couleurs, un onglet par domaine, et une page en ligne qui se met à jour toute seule. Les partenaires la consultent ou la téléchargent quand ils veulent.</p></div></div>
+  <div class="ch"><span class="t">J-1</span><div><h3>Les transferts se calent sur le planning</h3><p class="pb">Le train a dix minutes de retard, le chauffeur n'a pas le bon numéro.</p><p class="fx">Heure de prise en charge calculée avec le temps de trajet et votre marge, mission envoyée au VTC, confirmation par lien ou par réponse à l'e-mail. Le numéro du chauffeur s'affiche partout.</p></div></div>
+  <div class="ch"><span class="t">Jour J</span><div><h3>Les agents contrôlent les accès</h3><p class="pb">Une liste papier à l'entrée des loges, et un badge photocopié qui passe.</p><p class="fx">Badges à QR code signé, imprimés par profil. L'agent d'accueil scanne avec son smartphone : vert ou rouge, avec la raison. Même sans réseau.</p></div></div>
+  <div class="ch"><span class="t">J+1</span><div><h3>La paie des intermittents</h3><p class="pb">Reprendre les heures, les cachets, les jours, puis tout ressaisir dans le logiciel de paie.</p><p class="fx">Les heures pointées deviennent un export prêt pour Silae, en CSV ou en Excel.</p></div></div>
+ </div>
+</div></section>
+
+<style>
+.demo{background:var(--gd);color:#fff}
+.dh{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap}
+.dh p{max-width:36em;opacity:.88;margin-top:12px;font-size:17px}
+.score{background:#ffffff12;border-radius:16px;padding:12px 18px;min-width:220px}
+.score b{display:block;font:800 34px 'Bricolage Grotesque',sans-serif;color:var(--mu);font-variant-numeric:tabular-nums}
+.tabs{display:flex;gap:8px;margin:28px 0 0;overflow-x:auto;scrollbar-width:none}
+.tab{flex:none;display:flex;align-items:center;gap:8px;min-height:46px;padding:0 16px;border-radius:12px 12px 0 0;border:0;background:#ffffff14;color:#fff;font:600 15px Inter,sans-serif;cursor:pointer}
+.tab.on{background:var(--bg);color:var(--ink)}.tab i{font-style:normal;width:20px;height:20px;border-radius:50%;display:inline-grid;place-items:center;font-size:12px;background:#ffffff2a}
+.tab.ok i{background:var(--mu);color:var(--mui)}.tab.on i{background:var(--soft)}.tab.on.ok i{background:var(--mu)}
+.stage{background:var(--bg);color:var(--ink);border-radius:0 16px 16px 16px;padding:clamp(18px,3vw,32px);min-height:430px}
+.mis{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px}
+.mis h3{margin-bottom:8px}.mis .how{color:var(--mute)}
+.pane{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.mail{font-size:14.5px}.mail .meta{color:var(--mute);font-size:13.5px;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:8px}
+.hl{background:transparent;transition:background .5s;border-radius:4px;padding:0 2px}.hl.on{background:color-mix(in srgb,var(--mu) 45%,transparent)}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;font-size:15px;margin-top:12px}.kv dt{color:var(--mute)}.kv dd{margin:0;font-weight:600;min-height:1.4em}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.act{min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--g);color:#fff;font:600 15px Inter,sans-serif;cursor:pointer}.act:disabled{opacity:.45;cursor:default}.act.alt{background:var(--soft);color:var(--ink)}
+.done-msg{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--okb);color:var(--ok);font-weight:600;display:none}.done-msg.on{display:block}
+.tl{position:relative;margin:18px 0 6px;height:64px}
+.tl .ax{position:absolute;left:0;right:0;top:30px;height:4px;border-radius:2px;background:var(--line)}
+.tl .seg{position:absolute;top:26px;height:12px;border-radius:6px}
+.tl .lab{position:absolute;top:0;font-size:13px;font-weight:700;white-space:nowrap;transform:translateX(-50%)}
+.tl .lab.b{top:44px;font-weight:500;color:var(--mute)}
+label.f{display:block;font-size:14px;font-weight:600;margin-top:12px}
+input[type=range]{width:100%;accent-color:var(--g);height:28px}
+select{font:16px Inter,sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+.phone{width:min(300px,100%);margin:0 auto;border-radius:34px;background:#111;padding:12px;box-shadow:0 20px 40px #0003}
+.scr{background:#f6f7f6;color:#141816;border-radius:24px;padding:16px 14px;min-height:400px;display:flex;flex-direction:column;gap:10px}
+.scr .sb{display:flex;justify-content:space-between;font-size:12.5px;font-weight:600}
+.verdict{border-radius:16px;padding:18px 12px;text-align:center;color:#fff;background:#9aa3a0;transition:background .3s}
+.verdict b{display:block;font:800 26px 'Bricolage Grotesque',sans-serif}.verdict.ok{background:#16a34a}.verdict.ko{background:#dc2626}
+.badges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.bdg{border:0;border-radius:12px;padding:10px 6px;color:#fff;font:600 13px Inter,sans-serif;cursor:pointer;min-height:58px}
+.bud{margin-top:6px}.bud .bar{height:28px;border-radius:8px;background:var(--soft);overflow:hidden;display:flex}
+.bud .bar span{height:100%;transition:width .45s}
+.qrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.qrow .amt{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.sw{width:50px;height:30px;border-radius:15px;border:0;background:var(--line);position:relative;cursor:pointer}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .2s}.sw.on{background:var(--g)}.sw.on::after{left:23px}
+.big{font:800 40px 'Bricolage Grotesque',sans-serif;font-variant-numeric:tabular-nums}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,200%);visibility:hidden;background:#141816;color:#fff;padding:12px 18px;border-radius:14px;font-size:15px;z-index:50;transition:transform .35s;max-width:calc(100% - 32px)}.toast.on{transform:translate(-50%,0);visibility:visible}
+.final{display:none;margin-top:20px;background:var(--mu);color:var(--mui);border-radius:16px;padding:20px 22px}.final.on{display:block}
+.final h3{font-size:26px}
+@media(max-width:860px){.mis{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band demo" id="demo"><div class="in">
+ <div class="dh">
+  <div><h2>À vous la régie : quatre missions, trois minutes.</h2><p>Vous êtes régisseur des Nuits du Lauragais, J-3 avant l'ouverture. Chaque mission reprend une vraie tâche, et le compteur additionne le temps qu'elle prend d'habitude. Les données sont des exemples.</p></div>
+  <div class="score" aria-live="polite">Temps gagné<b id="gain">0 min</b><span id="prog">0 mission sur 4</span></div>
+ </div>
+ <div class="tabs" role="tablist" id="tabs"></div>
+ <div class="stage" id="stage"></div>
+ <div class="final" id="final"><h3>Mission accomplie : vous venez de gagner <span id="gainF"></span>.</h3><p style="margin-top:8px">Et ce n'était qu'une soirée. Créez votre compte et reprenez vos propres événements, avec le guide de découverte pour démarrer.</p><div class="row"><a class="btn" style="background:var(--gd);color:#fff" href="https://app.eventslate.io">Créer mon compte</a><button class="btn b2" id="replay" type="button">Rejouer</button></div></div>
+</div></section>
+<div class="toast" id="toast" role="status"></div>
+
+<style>
+.mods{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin-top:32px;border-top:2px solid var(--ink)}
+.mods>div{padding:18px 16px 18px 0}.mods>div+div{padding-left:16px;border-left:1px solid var(--line)}
+.mods h3{font-size:19px;margin-bottom:10px;color:var(--g)}
+.mods ul{list-style:none;margin:0;padding:0;font-size:15px}.mods li{padding:6px 0;border-bottom:1px solid var(--line)}
+.mods li small{display:block;color:var(--mute);font-size:13.5px}
+@media(max-width:1000px){.mods{grid-template-columns:repeat(2,minmax(0,1fr))}.mods>div,.mods>div+div{padding:18px 12px;border-left:0;border-bottom:1px solid var(--line)}}
+@media(max-width:560px){.mods{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .mods h3{color:#5fa79c}}
+:root[data-theme=dark] .mods h3{color:#5fa79c}
+</style>
+<section class="band" id="modules"><div class="in">
+ <h2>Un module pour chaque ligne de la conduite.</h2>
+ <p style="font-size:18px;color:var(--mute);margin-top:12px;max-width:44em">Ils partagent les mêmes données : un horaire changé dans le planning déplace le transfert, la feuille de route et le badge.</p>
+ <div class="mods" id="mods"></div>
+</div></section>
+
+<style>
+.trust{background:var(--soft)}
+.tg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 40px;margin-top:30px}
+.tg h3{font-size:20px;margin-bottom:6px}.tg p{color:var(--mute)}
+@media(max-width:860px){.tg{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band trust" id="confiance"><div class="in">
+ <h2>Vos données restent en France, vos accès restent à vous.</h2>
+ <div class="tg">
+  <div><h3>Hébergé à Paris</h3><p>La base de données est hébergée dans la région Paris (Europe de l'Ouest). Rien ne quitte l'Union européenne pour être stocké.</p></div>
+  <div><h3>Double authentification obligatoire</h3><p>Chaque compte se protège avec un code à usage unique, puis Face ID ou l'empreinte pour déverrouiller l'app installée.</p></div>
+  <div><h3>Fonctionne sans réseau</h3><p>Le contrôle des accréditations et l'app installée continuent hors connexion, au fond d'un parc ou d'un sous-sol.</p></div>
+  <div><h3>Liens privés et révocables</h3><p>Feuille de route partenaires, accès agents, confirmations VTC : chaque lien se coupe en un geste.</p></div>
+  <div><h3>L'IA de votre choix</h3><p>Mistral, fournisseur français, par défaut. Vous pouvez passer à un autre modèle dans les réglages.</p></div>
+  <div><h3>Vos exports, vos fichiers</h3><p>Excel, CSV, PDF et export Silae : vos données sortent quand vous voulez, dans des formats standards.</p></div>
+ </div>
+</div></section>
+
+<style>
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:30px}
+.plan{border:1.5px solid var(--line);border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:12px;background:var(--card)}
+.plan.hot{background:var(--g);color:#fff;border-color:var(--g)}
+.plan .pr{font:800 44px 'Bricolage Grotesque',sans-serif;white-space:nowrap}.plan .pr small{font:500 15px Inter,sans-serif;opacity:.75}
+.plan ul{margin:0;padding-left:18px;flex:1}.plan li{padding:3px 0}
+.plan .btn{align-self:start}
+.note{font-size:14px;color:var(--mute);margin-top:14px}
+@media(max-width:900px){.plans{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="tarifs"><div class="in">
+ <h2>Un tarif simple, sans engagement.</h2>
+ <div class="plans">
+  <div class="plan"><h3>Solo</h3><div class="pr">29 € <small>HT par mois</small></div><ul><li>1 régisseur</li><li>Événements illimités</li><li>Tous les modules</li><li>Portail équipe et accès agents</li></ul><a class="btn b2" href="https://app.eventslate.io">Essayer 30 jours</a></div>
+  <div class="plan hot"><h3>Équipe</h3><div class="pr">79 € <small>HT par mois</small></div><ul><li>Jusqu'à 5 comptes</li><li>Événements partagés et rôles</li><li>Feuilles de route partenaires</li><li>Assistance prioritaire</li></ul><a class="btn b1" href="https://app.eventslate.io">Essayer 30 jours</a></div>
+  <div class="plan"><h3>Structure</h3><div class="pr">Sur devis</div><ul><li>Salles, festivals, producteurs</li><li>Comptes illimités</li><li>Accompagnement à la mise en route</li><li>Formation de vos équipes</li></ul><a class="btn b2" href="#contact">Nous écrire</a></div>
+ </div>
+ <p class="note">Tarifs de lancement indicatifs, susceptibles d'évoluer. Essai gratuit de 30 jours, sans carte bancaire.</p>
+</div></section>
+
+<style>
+.faq{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:40px}
+details{border-top:1px solid var(--line);padding:16px 0}details:last-child{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font-weight:600;font-size:17px;list-style:none;display:flex;justify-content:space-between;gap:16px}summary::after{content:"+";font-size:22px;line-height:1}details[open] summary::after{content:"–"}
+details p{margin-top:10px;color:var(--mute)}
+@media(max-width:860px){.faq{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="faq" style="padding-top:0"><div class="in faq">
+ <h2>Les questions qu'on nous pose.</h2>
+ <div id="faqs"></div>
+</div></section>
+
+<style>
+.end{background:var(--g);color:#fff;text-align:left}
+.end .in{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:40px;align-items:center}
+.end h2{font-size:clamp(36px,5vw,60px)}
+.end .row{margin-top:24px}
+.contact{background:var(--gd);border-radius:18px;padding:22px;font-size:16px}
+.contact b{display:block;font:700 20px 'Bricolage Grotesque',sans-serif;margin-bottom:6px}
+footer{background:#101614;color:#c9d1cd;padding:28px max(5vw,16px);font-size:14px}
+footer .in{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
+footer nav{display:flex;flex-wrap:wrap;gap:8px 20px}
+@media(max-width:860px){.end .in{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band end" id="contact"><div class="in">
+ <div><h2>Prenez la régie de votre prochain événement.</h2><p style="font-size:18px;opacity:.9;margin-top:14px">Créez votre compte, reprenez un événement en cours, et laissez le guide de découverte vous faire faire le tour en dix minutes.</p><div class="row"><a class="btn b1" href="https://app.eventslate.io">Créer mon compte</a><a class="btn b2" href="#demo">Rejouer la démo</a></div></div>
+ <div class="contact"><b>Une démonstration avec vous ?</b>Écrivez-nous en décrivant votre événement : jauge, dates, taille de l'équipe. Nous revenons vers vous sous 48 heures ouvrées.<p style="margin-top:12px"><a href="mailto:contact@eventslate.io">contact@eventslate.io</a></p></div>
+</div></section>
+<footer><div class="in"><span>Event Slate · conçu à Toulouse pour les régisseurs</span><nav aria-label="Informations légales"><a href="#contact">Contact</a><a href="https://app.eventslate.io">Se connecter</a></nav></div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* Conduite du héros */
+const CUES=[['08:30','Livraison scène et structures','Toiles & Structures Sud · quai B'],['11:00','Passage de la commission de sécurité','Plan de sécurité, registre et extincteurs prêts'],['14:15','Balances Audio Garonne','Régie façade, patch envoyé hier'],['17:42','Arrivée de la tête d\'affiche','Gare Matabiau · VTC à 17:32, retour hôtel 18:20'],['19:00','Ouverture des badges presse','Agents d\'accueil à l\'entrée loges'],['23:30','Pointage de l\'équipe de nuit','Heures prêtes pour la paie']];
+const cues=$('#cues');cues.innerHTML=CUES.map((c,i)=>`<div class="cue" id="c${i}"><time>${c[0]}</time><div class="w">${esc(c[1])}<small>${esc(c[2])}</small></div><span class="st" id="s${i}">${i<2?'Fait':i===2?'Top':'Prévu'}</span></div>`).join('');
+const paint=n=>CUES.forEach((c,i)=>{const s=$('#s'+i),r=$('#c'+i);s.className='st'+(i<n?' done':i===n?' go':'');s.textContent=i<n?'Fait':i===n?'Top':'Prévu';r.classList.toggle('now',i===n)});
+let k=2;paint(k);if(!reduce)setInterval(()=>{k=(k+1)%(CUES.length+1);paint(k)},2200);
+
+/* Démo jouable */
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),3200)};
+const M=[{id:'mail',t:'Devis par e-mail',min:25},{id:'vtc',t:'Transfert VTC',min:20},{id:'acc',t:'Contrôle d\'accès',min:15},{id:'bud',t:'Budget en direct',min:30}];
+let done=new Set(),cur='mail';
+const win=id=>{if(done.has(id))return;done.add(id);const g=[...done].reduce((a,x)=>a+M.find(m=>m.id===x).min,0);$('#gain').textContent=g>=60?Math.floor(g/60)+' h '+String(g%60).padStart(2,'0'):g+' min';$('#prog').textContent=done.size+' mission'+(done.size>1?'s':'')+' sur 4';tabs();if(done.size===4){$('#gainF').textContent=$('#gain').textContent;$('#final').classList.add('on')}};
+const tabs=()=>{$('#tabs').innerHTML=M.map((m,i)=>`<button class="tab${m.id===cur?' on':''}${done.has(m.id)?' ok':''}" role="tab" aria-selected="${m.id===cur}" data-m="${m.id}"><i>${done.has(m.id)?'✓':i+1}</i>${m.t}</button>`).join('')};
+const V={
+mail:()=>`<div class="mis"><div><h3>Un devis vient d'arriver</h3><p class="how">Audio Garonne répond à votre demande de sonorisation. D'habitude, il faut lire, recopier les montants, retrouver le prestataire et mettre le budget à jour. Ici, l'IA s'en charge.</p><div class="row"><button class="act" id="go1">Analyser l'e-mail</button></div><div class="done-msg" id="ok1">Devis rattaché à Audio Garonne, budget mis à jour, bon pour accord prêt pour la production.</div></div>
+<div class="pane mail"><div class="meta">De : Audio Garonne · Objet : Devis sonorisation Nuits du Lauragais</div><p>Bonjour, suite à notre échange voici notre proposition pour les <span class="hl" data-h="1">25 et 26 juin</span> : système façade <span class="hl" data-h="2">L-Acoustics Kara, 12 têtes</span>, retours et régie, deux techniciens. Montant : <span class="hl" data-h="3">9 800 € HT</span>, montage la veille à partir de <span class="hl" data-h="4">14 h</span>. Bonne journée, Karim.</p>
+<dl class="kv"><dt>Prestataire</dt><dd id="k0"></dd><dt>Dates</dt><dd id="k1"></dd><dt>Matériel</dt><dd id="k2"></dd><dt>Montant</dt><dd id="k3"></dd><dt>Montage</dt><dd id="k4"></dd></dl></div></div>`,
+vtc:()=>`<div class="mis"><div><h3>Le train de la tête d'affiche</h3><p class="how">Arrivée en gare Matabiau, transfert jusqu'à l'hôtel puis au site. Réglez l'heure d'arrivée et votre marge : Event Slate calcule l'heure de prise en charge avec le temps de trajet.</p>
+<label class="f" for="arr">Arrivée du train : <span id="arrv"></span></label><input type="range" id="arr" min="960" max="1200" step="1" value="1062">
+<label class="f" for="mar">Marge avant l'arrivée : <span id="marv"></span></label><input type="range" id="mar" min="0" max="30" step="5" value="10">
+<div class="row"><button class="act" id="go2">Envoyer la mission au VTC</button></div><div class="done-msg" id="ok2"></div></div>
+<div class="pane"><b>Mission VTC · Dakota (artiste)</b><div class="tl" id="tl"></div><dl class="kv" id="vk"></dl></div></div>`,
+acc:()=>`<div class="mis"><div><h3>Entrée des loges, 19 h 30</h3><p class="how">Vous êtes l'agent d'accueil. Choisissez votre poste, puis scannez un badge en touchant une carte. Le téléphone répond vert ou rouge, avec la raison, même sans réseau.</p><label class="f" for="zone">Mon poste</label><select id="zone"><option value="Loges">Loges</option><option value="Scène">Scène</option><option value="Régie">Régie</option></select><div class="done-msg" id="ok3">Trois contrôles enregistrés, visibles par la régie dans « Derniers contrôles ».</div></div>
+<div class="phone"><div class="scr"><div class="sb"><span>19:30</span><span>Hors ligne ✓</span></div><b style="font-family:'Bricolage Grotesque',sans-serif;font-size:18px">Contrôle des accès</b><div class="verdict" id="vd"><b>Prêt</b>Scannez un badge</div><div class="badges" id="bdgs"></div><small style="color:#5e6662" id="cnt">0 contrôle sur ce poste</small></div></div></div>`,
+bud:()=>`<div class="mis"><div><h3>La production veut un point budget</h3><p class="how">Validez ou refusez les devis : le budget se recalcule à chaque geste, sans tableur. Validez-en au moins trois.</p><div class="bud"><div class="big" id="btot"></div><div style="color:var(--mute);margin-bottom:10px" id="bsub"></div><div class="bar" id="bbar"></div></div><div class="done-msg" id="ok4">Le point budget est prêt à partager avec la production.</div></div>
+<div class="pane" id="qs"></div></div>`};
+const FIELDS=['Audio Garonne','25 et 26 juin','L-Acoustics Kara, 12 têtes','9 800 € HT','24 juin, 14 h'];
+const Q=[['Audio Garonne','Sonorisation',9800,1],['Toiles & Structures Sud','Scène et structures',14600,1],['Lumen Event','Lumière',7200,0],['Garde Sud Sécurité','Agents et SSIAP',5400,0],['Cuisine Mobile 31','Catering équipes',3900,0]];
+const BUDGET=48000;
+const hm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const show=id=>{cur=id;tabs();$('#stage').innerHTML=V[id]();bind[id]()};
+const bind={
+mail:()=>{const b=$('#go1');if(done.has('mail')){FIELDS.forEach((f,i)=>$('#k'+i).textContent=f);b.disabled=true;$('#ok1').classList.add('on');return}
+ b.onclick=()=>{b.disabled=true;b.textContent='Lecture en cours…';FIELDS.forEach((f,i)=>setTimeout(()=>{document.querySelector(`[data-h="${i}"]`)?.classList.add('on');$('#k'+i).textContent=f;if(i===4){b.textContent='Analysé';$('#ok1').classList.add('on');win('mail');toast('Devis Audio Garonne ajouté au budget')}},reduce?0:450*(i+1)))}},
+vtc:()=>{const draw=()=>{const a=+$('#arr').value,mg=+$('#mar').value,trip=26,pick=a-mg,leave=a+8,hotel=leave+trip;$('#arrv').textContent=hm(a);$('#marv').textContent=mg+' min';
+ const lo=pick-10,hi=hotel+10,x=v=>((v-lo)/(hi-lo)*100).toFixed(1)+'%';
+ $('#tl').innerHTML=`<div class="ax"></div><div class="seg" style="left:${x(pick)};width:calc(${x(a)} - ${x(pick)});background:var(--mu)"></div><div class="seg" style="left:${x(leave)};width:calc(${x(hotel)} - ${x(leave)});background:var(--g)"></div><span class="lab" style="left:${x(pick)}">${hm(pick)}</span><span class="lab" style="left:${x(hotel)}">${hm(hotel)}</span><span class="lab b" style="left:${x(pick)}">VTC en gare</span><span class="lab b" style="left:${x(hotel)}">Hôtel</span>`;
+ $('#vk').innerHTML=`<dt>Prise en charge</dt><dd>${hm(pick)}, gare Matabiau, sortie Bayard</dd><dt>Train</dt><dd>${hm(a)}, TGV de Paris</dd><dt>Trajet</dt><dd>${trip} min jusqu'à l'Hôtel des Arts, plus 8 min pour les bagages</dd><dt>Chauffeur</dt><dd>Sami, 06 12 34 56 78</dd><dt>Statut</dt><dd id="vst">${done.has('vtc')?'Confirmé par le chauffeur':'À envoyer'}</dd>`};
+ $('#arr').oninput=draw;$('#mar').oninput=draw;draw();
+ $('#go2').onclick=()=>{const b=$('#go2');b.disabled=true;$('#vst').textContent='Envoyée, en attente';setTimeout(()=>{$('#vst').textContent='Confirmé par le chauffeur';$('#ok2').textContent='Sami a confirmé par lien. Son numéro s\'affiche dans la fiche de l\'artiste et dans les transferts.';$('#ok2').classList.add('on');win('vtc');toast('Sami a confirmé la mission de '+hm(+$('#arr').value-+$('#mar').value))},reduce?0:1400)}},
+acc:()=>{const P=[['Dakota','Artiste','#db2777',['Scène','Loges']],['Léa Martin','Presse','#0891b2',[]],['Karim B.','Technique','#2563eb',['Scène','Régie']],['Badge copié','?','#64748b',null]];let n=0;
+ $('#bdgs').innerHTML=P.map((p,i)=>`<button class="bdg" style="background:${p[2]}" data-p="${i}">${esc(p[0])}<br><small>${esc(p[1])}</small></button>`).join('').replace(/<\/button>$/,'</button>');
+ $('#bdgs').style.gridTemplateColumns='repeat(2,minmax(0,1fr))';
+ $('#bdgs').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;const p=P[+b.dataset.p],z=$('#zone').value,v=$('#vd');let ok,m;
+  if(!p[3]){ok=false;m='Signature invalide : badge falsifié'}else if(!p[3].includes(z)){ok=false;m='Pas d\'accès à la zone '+z}else{ok=true;m=p[0]+' · '+p[1]}
+  v.className='verdict '+(ok?'ok':'ko');v.innerHTML=`<b>${ok?'✓ ENTRÉE':'✕ REFUSÉ'}</b>${esc(m)}`;n++;$('#cnt').textContent=n+' contrôle'+(n>1?'s':'')+' sur ce poste';try{navigator.vibrate&&navigator.vibrate(ok?60:[90,60,90])}catch(_){}
+  if(n>=3){$('#ok3').classList.add('on');win('acc')}}},
+bud:()=>{const draw=()=>{const val=Q.filter(q=>q[3]).reduce((a,q)=>a+q[2],0),wait=Q.filter(q=>!q[3]).reduce((a,q)=>a+q[2],0),f=n=>n.toLocaleString('fr-FR')+' €';
+ $('#btot').textContent=f(val);$('#bsub').textContent='validés sur un budget de '+f(BUDGET)+' · '+f(wait)+' en attente · reste '+f(BUDGET-val);
+ $('#bbar').innerHTML=`<span style="width:${val/BUDGET*100}%;background:var(--g)"></span><span style="width:${Math.min(wait,BUDGET-val)/BUDGET*100}%;background:color-mix(in srgb,var(--mu) 60%,transparent)"></span>`;
+ $('#qs').innerHTML='<b>Devis reçus</b>'+Q.map((q,i)=>`<div class="qrow"><span>${esc(q[0])}<br><small style="color:var(--mute)">${esc(q[1])}</small></span><span class="amt">${f(q[2])}</span><button class="sw${q[3]?' on':''}" data-q="${i}" aria-label="Valider ${esc(q[0])}" aria-pressed="${!!q[3]}"></button></div>`).join('');
+ if(Q.filter(q=>q[3]).length>=3){$('#ok4').classList.add('on');win('bud')}};
+ $('#qs').onclick=e=>{const b=e.target.closest('[data-q]');if(!b)return;Q[+b.dataset.q][3]^=1;draw()};draw()}};
+$('#tabs').onclick=e=>{const b=e.target.closest('[data-m]');if(b)show(b.dataset.m)};
+$('#tabs').onkeydown=e=>{if(!/Arrow(Left|Right)/.test(e.key))return;const i=M.findIndex(m=>m.id===cur),j=(i+(e.key==='ArrowRight'?1:3))%4;show(M[j].id);document.querySelector(`[data-m="${M[j].id}"]`)?.focus()};
+$('#replay').onclick=()=>{done.clear();Q.forEach((q,i)=>q[3]=i<2?1:0);$('#gain').textContent='0 min';$('#prog').textContent='0 mission sur 4';$('#final').classList.remove('on');show('mail')};
+show('mail');
+
+/* Modules */
+const MODS=[['Pilotage',[['Mon suivi','À faire maintenant, J-x, alertes'],['Phases','Du devis au démontage'],['Budget','En temps réel, devis validés'],['Sécurité','Plan, contrôles, consignes'],['Plannings et pointage','Par personne, heures réelles']]],['Équipes',[['Équipe','Intermittents, artistes, techniciens'],['Accréditations','Badges à QR code, agents'],['Portail équipe','Horaires sur le téléphone'],['Transferts','VTC calés sur le planning'],['Courses','Liste d\'achats partagée']]],['Technique et achats',[['Fiche technique','Besoins par domaine'],['Prestataires','Contacts, assurances, statut'],['Devis','Demande, relance, bon pour accord'],['Paie','Export Silae, CSV, Excel']]],['Communication',[['Messages','Vos e-mails analysés par l\'IA'],['Documents','Contrats, attestations, plans'],['Feuille de route','Excel et page partenaires en direct'],['Assistant vocal','« Ajoute deux techniciens samedi »']]],['Sur le terrain',[['App installable','iPhone, iPad, Android, ordinateur'],['Face ID','Déverrouillage rapide'],['Notifications','Confirmation VTC, devis reçu'],['Hors ligne','Contrôle d\'accès sans réseau'],['Modèles','Un festival reconduit en un clic']]]];
+$('#mods').innerHTML=MODS.map(g=>`<div><h3>${g[0]}</h3><ul>${g[1].map(m=>`<li>${esc(m[0])}<small>${esc(m[1])}</small></li>`).join('')}</ul></div>`).join('');
+
+/* FAQ */
+const FAQ=[['Faut-il installer quelque chose ?','Non. Event Slate s\'ouvre dans le navigateur. Sur iPhone, iPad ou Android, vous pouvez l\'ajouter à l\'écran d\'accueil pour l\'utiliser comme une application, avec Face ID et les notifications.'],['Mes équipes doivent-elles créer un compte ?','Non. Techniciens, artistes, VTC, agents d\'accueil et partenaires reçoivent un lien privé : portail équipe, mission, contrôle d\'accès ou feuille de route. Seuls les régisseurs ont un compte.'],['Comment arrivent mes e-mails dans l\'app ?','Deux façons : vous connectez votre boîte Gmail, ou vous transférez vos e-mails vers votre adresse Event Slate. L\'IA repère les devis, les confirmations et les nouveaux projets.'],['Où sont stockées mes données ?','Dans une base de données hébergée à Paris. L\'accès est protégé par la double authentification, et chaque lien partagé peut être révoqué.'],['Est-ce adapté à une petite structure ?','Oui. L\'offre Solo couvre un régisseur indépendant avec tous ses événements. Les modules que vous n\'utilisez pas restent discrets.'],['Puis-je reprendre un événement déjà en cours ?','Oui. Le guide de découverte vous fait créer votre événement, importer votre équipe et vos prestataires, puis vous accompagne module par module.']];
+$('#faqs').innerHTML=FAQ.map(f=>`<details><summary>${esc(f[0])}</summary><p>${esc(f[1])}</p></details>`).join('');
+}
+</script>
+</body>
+</html>

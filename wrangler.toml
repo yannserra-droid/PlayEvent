@@ -9,13 +9,10 @@ keep_vars = true
 [assets]
 directory = "./public"
 binding = "ASSETS"
-run_worker_first = ["/api/*"]
+run_worker_first = ["/api/*", "/", "/index.html"]
 
-# Adresse publique : app.eventslate.io (domaine géré dans ce compte Cloudflare ; DNS et certificat créés automatiquement)
-# L'adresse playevent.ispra-pro.workers.dev reste active.
-routes = [
-  { pattern = "app.eventslate.io", custom_domain = true }
-]
+# Domaines (app.eventslate.io, eventslate.io, www.eventslate.io) : gérés dans le tableau de bord Cloudflare,
+# onglet Domaines du Worker. playevent.ispra-pro.workers.dev reste actif.
 
 # Feuilles de route partagées : table « shares » de la base Supabase de Paris (pas de stockage Cloudflare).
 
