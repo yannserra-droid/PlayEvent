@@ -2323,7 +2323,7 @@ body.pe-lock #rgBtn,body.mn-on #rgBtn{display:none}
 .rgMic{background:var(--soft);color:var(--ink)}.rgMic.on{background:#e0b445;color:#1d1f1e;animation:rgp 1.2s ease-in-out infinite}
 .rgSend{background:var(--nav);color:#fff}.rgSend:disabled{opacity:.4}
 @keyframes rgp{50%{box-shadow:0 0 0 8px #e0b44544}}
-.rg .bd{transform-origin:100px 150px;animation:rgbr 3.4s ease-in-out infinite}
+.rg .bd{transform-origin:100px 170px;animation:rgbr 3.4s ease-in-out infinite}
 @keyframes rgbr{50%{transform:scale(1.015,.985) translateY(1px)}}
 .rg .ey{transform-box:fill-box;transform-origin:center;transition:transform .25s}
 .rg.blink .ey{transform:scaleY(.12)}
@@ -2339,18 +2339,23 @@ body.pe-lock #rgBtn,body.mn-on #rgBtn{display:none}
 @media (prefers-reduced-motion:reduce){.rg *{animation:none!important}}`;document.head.appendChild(st)})();
 function rgSvg(cls='rgAv'){return `<svg class="${cls} rg" viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="rgSk" cx="40%" cy="32%" r="75%"><stop offset="0" stop-color="#ffe7d3"/><stop offset=".7" stop-color="#ffcfaa"/><stop offset="1" stop-color="#f6b58c"/></radialGradient></defs>
 <ellipse cx="100" cy="186" rx="50" ry="8" fill="#000" opacity=".1"/>
-<g class="bd"><circle cx="100" cy="112" r="68" fill="url(#rgSk)"/>
-<rect x="24" y="90" width="24" height="38" rx="12" fill="#2d5b55"/><rect x="152" y="90" width="24" height="38" rx="12" fill="#2d5b55"/><rect x="29" y="98" width="6" height="22" rx="3" fill="#ffffff" opacity=".18"/><rect x="165" y="98" width="6" height="22" rx="3" fill="#000" opacity=".15"/>
-<path d="M36 96C34 52 64 36 100 36s66 16 64 60Z" fill="#1b1b1b"/><path d="M100 37v58" stroke="#000" stroke-width="2" opacity=".35"/><path d="M58 52q42-22 84 0" fill="none" stroke="#fff" stroke-width="2" opacity=".08"/>
-<circle cx="100" cy="38" r="5" fill="#111"/>
-<text x="100" y="78" text-anchor="middle" font-family="Bricolage Grotesque,Inter,Arial,sans-serif" font-weight="800" font-size="17" letter-spacing="1.5" fill="#fff">SLATE</text>
-<path d="M34 96q66-14 132 0q-4 12-66 13q-62-1-66-13Z" fill="#0d0d0d"/><path d="M44 99q56-9 112 0" fill="none" stroke="#fff" stroke-width="1.5" opacity=".15"/>
-<path d="M38 122c2 12 16 18 42 16" fill="none" stroke="#2d5b55" stroke-width="5" stroke-linecap="round"/><circle class="mic" cx="84" cy="137" r="6.5" fill="#e0b445"/>
-<ellipse cx="66" cy="128" rx="11" ry="7" fill="#ff8f8f" opacity=".45"/><ellipse cx="134" cy="128" rx="11" ry="7" fill="#ff8f8f" opacity=".45"/>
-<g class="eyes"><g class="ey"><ellipse cx="80" cy="108" rx="7.5" ry="10" fill="#2b2320"/><circle cx="82.5" cy="104" r="2.6" fill="#fff"/></g><g class="ey"><ellipse cx="120" cy="108" rx="7.5" ry="10" fill="#2b2320"/><circle cx="122.5" cy="104" r="2.6" fill="#fff"/></g></g>
-<path class="ms" d="M90 132q10 9 20 0" fill="none" stroke="#2b2320" stroke-width="4" stroke-linecap="round"/>
-<g class="mo"><ellipse cx="100" cy="135" rx="10" ry="8" fill="#5a2a2a"/><ellipse cx="100" cy="139" rx="6" ry="3" fill="#ff8f8f"/></g>
-<circle class="hand l" cx="44" cy="166" r="11" fill="#ffcfaa"/><circle class="hand r" cx="156" cy="166" r="11" fill="#ffcfaa"/></g>
+<g class="bd"><rect x="30" y="46" width="140" height="132" rx="50" fill="url(#rgSk)"/>
+<rect x="21" y="94" width="25" height="40" rx="11" fill="#1c1c1c"/><rect x="154" y="94" width="25" height="40" rx="11" fill="#1c1c1c"/><rect x="26" y="102" width="5" height="22" rx="2.5" fill="#fff" opacity=".22"/>
+<path d="M38 86C36 38 68 18 100 18s64 20 62 68c-18-6-40-9-62-9s-44 3-62 9Z" fill="#1c1c1c"/>
+<path d="M100 19v58M100 19C80 26 68 48 64 80M100 19c20 7 32 29 36 61" fill="none" stroke="#000" stroke-width="1.6" opacity=".45"/>
+<path d="M58 34q42-20 84 0" fill="none" stroke="#fff" stroke-width="2" opacity=".08"/>
+<circle cx="100" cy="19" r="4.5" fill="#111"/>
+<text x="100" y="62" text-anchor="middle" font-family="Bricolage Grotesque,Inter,Arial,sans-serif" font-weight="800" font-size="17" letter-spacing="1.2" fill="#fff">SLATE</text>
+<path d="M76 68h48" stroke="#e0b445" stroke-width="3" stroke-linecap="round"/>
+<path d="M34 86Q100 74 166 86Q132 108 100 108T34 86Z" fill="#262626"/>
+<path d="M34 86Q100 74 166 86" fill="none" stroke="#000" stroke-width="2.5" opacity=".5"/>
+<path d="M38 88Q100 112 162 88" fill="none" stroke="#d9d9d9" stroke-width="3" stroke-linecap="round"/>
+<path d="M36 126c2 12 18 16 44 13" fill="none" stroke="#1c1c1c" stroke-width="5" stroke-linecap="round"/><circle class="mic" cx="84" cy="139" r="6.5" fill="#1c1c1c"/><circle cx="82" cy="137" r="2" fill="#fff" opacity=".3"/>
+<ellipse cx="64" cy="130" rx="11" ry="7" fill="#ff8f8f" opacity=".45"/><ellipse cx="136" cy="130" rx="11" ry="7" fill="#ff8f8f" opacity=".45"/>
+<g class="eyes"><g class="ey"><ellipse cx="80" cy="116" rx="7.5" ry="10" fill="#2b2320"/><circle cx="82.5" cy="112" r="2.6" fill="#fff"/></g><g class="ey"><ellipse cx="120" cy="116" rx="7.5" ry="10" fill="#2b2320"/><circle cx="122.5" cy="112" r="2.6" fill="#fff"/></g></g>
+<path class="ms" d="M90 138q10 9 20 0" fill="none" stroke="#2b2320" stroke-width="4" stroke-linecap="round"/>
+<g class="mo"><ellipse cx="100" cy="141" rx="10" ry="8" fill="#5a2a2a"/><ellipse cx="100" cy="145" rx="6" ry="3" fill="#ff8f8f"/></g>
+<circle class="hand l" cx="40" cy="170" r="11" fill="#ffcfaa"/><circle class="hand r" cx="160" cy="170" r="11" fill="#ffcfaa"/></g>
 <g class="dots" fill="#2d5b55"><circle cx="146" cy="40" r="5"/><circle cx="162" cy="32" r="5"/><circle cx="178" cy="24" r="5"/></g></svg>`}
 const rgAll=()=>document.querySelectorAll('.rg');
 function rgState(s){RG.state=s;rgAll().forEach(g=>{g.classList.remove('think','talk','listen','happy');if(s!=='idle'&&s!=='speak')g.classList.add(s)});
