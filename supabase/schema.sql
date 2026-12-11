@@ -56,3 +56,12 @@ create table if not exists ai_usage (
 );
 create index if not exists ai_usage_by_account on ai_usage(account_id, created_at desc);
 alter table ai_usage enable row level security;
+
+-- Feuilles de route partagées (si le stockage Cloudflare KV n'est pas utilisé)
+create table if not exists shares (
+  token text primary key,
+  key_hash text not null,
+  data jsonb not null,
+  updated bigint not null
+);
+alter table shares enable row level security;

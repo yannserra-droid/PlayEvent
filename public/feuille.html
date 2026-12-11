@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Feuille de route — PlayEvent</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{--ink:#1f2a2e;--mute:#64748b;--line:#e2e8f0;--bg:#f7f7f5;--c:#2d5b55}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:14.5px}
+header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.top{max-width:1280px;margin:auto;padding:14px 20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.brand{font-family:'Bricolage Grotesque',Inter,sans-serif;font-weight:800;letter-spacing:-.04em;background:#e9ebea;border-radius:7px;padding:3px 9px;font-size:15px}
+h1{font-family:'Bricolage Grotesque',Inter,sans-serif;font-weight:800;letter-spacing:-.03em;font-size:clamp(22px,3vw,30px);margin:0;flex:1;min-width:220px;line-height:1.1}
+h1 small{display:block;font-family:Inter,sans-serif;font-weight:400;letter-spacing:0;font-size:13px;color:var(--mute);margin-top:4px}
+.live{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:#166534;background:#dcfce7;border-radius:99px;padding:5px 11px;font-weight:600}.live i{width:8px;height:8px;border-radius:50%;background:#16a34a;animation:p 2s infinite}@keyframes p{50%{opacity:.35}}
+.live.off{color:#92400e;background:#fef3c7}.live.off i{background:#d97706;animation:none}
+button,.btn{font:inherit;font-weight:600;font-size:13.5px;border-radius:10px;padding:9px 14px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;min-height:40px;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+button.p{background:var(--ink);color:#fff;border-color:var(--ink)}
+nav{max-width:1280px;margin:auto;padding:0 20px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
+nav a{flex:none;padding:10px 14px;border-radius:10px 10px 0 0;font-weight:600;font-size:13.5px;color:var(--mute);text-decoration:none;border-bottom:3px solid transparent;cursor:pointer}
+nav a.on{color:var(--k);border-color:var(--k);background:color-mix(in srgb,var(--k) 8%,#fff)}nav a span{font-weight:500;opacity:.7;margin-left:4px}
+main{max-width:1280px;margin:auto;padding:22px 20px 60px}
+.sheet{background:#fff;border-radius:16px;border:1px solid var(--line);overflow:hidden}
+.sh{padding:18px 20px;background:var(--k);color:#fff}.sh h2{margin:0;font-family:'Bricolage Grotesque',Inter,sans-serif;font-weight:800;font-size:24px;letter-spacing:-.02em}.sh p{margin:4px 0 0;opacity:.85;font-size:13px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:640px}
+th{text-align:left;font-size:12px;text-transform:none;font-weight:700;padding:11px 14px;background:color-mix(in srgb,var(--k) 16%,#fff);border-bottom:2px solid var(--k);position:sticky;top:0;white-space:nowrap}
+td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.45}tr:nth-child(even) td{background:color-mix(in srgb,var(--k) 4%,#fff)}td:first-child{font-weight:600}
+.chip{display:inline-block;border-radius:99px;padding:3px 10px;font-weight:700;font-size:12px;white-space:nowrap}
+td a{color:var(--k);font-weight:600;text-decoration:none;white-space:nowrap}
+.empty{padding:40px;text-align:center;color:var(--mute)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-bottom:22px}
+.card{display:block;width:100%;min-height:0;font-weight:400;background:#fff;border:1px solid var(--line);border-left:5px solid var(--k);border-radius:14px;padding:14px 16px;cursor:pointer;text-align:left}.card b{margin-bottom:3px}.card b{display:block;font-size:15px;color:var(--k)}.card small{color:var(--mute)}
+dialog{border:0;border-radius:18px;max-width:620px;width:calc(100% - 32px);padding:22px;box-shadow:0 20px 60px #0003}dialog::backdrop{background:#0006}
+dialog h3{font-family:'Bricolage Grotesque',Inter,sans-serif;font-size:22px;margin:0 0 6px}ol{padding-left:20px;line-height:1.7}code{background:#f1f5f9;border-radius:6px;padding:2px 6px;font-size:12px;word-break:break-all}
+.row{display:flex;gap:8px;align-items:center;margin:6px 0}.row code{flex:1}
+@media (max-width:640px){.top{padding:12px 14px}main{padding:16px 12px 50px}nav{padding:0 12px}.acts{width:100%}.acts>*{flex:1;justify-content:center}}
+@media print{header nav,.acts,.cards{display:none}.sheet{border:0}body{background:#fff}}
+</style></head><body>
+<header><div class="top"><span class="brand">PlayEvent</span><h1 id="title">Feuille de route<small id="sub">Chargement…</small></h1><span class="live" id="live"><i></i><span id="liveT">En direct</span></span>
+<div class="acts" style="display:flex;gap:8px;flex-wrap:wrap"><button id="xl" class="p">Télécharger en Excel</button><button id="xlLive">Relier à Excel</button></div></div><nav id="tabs"></nav></header>
+<main id="main"><div class="empty">Chargement de la feuille de route…</div></main>
+<dialog id="dlg"><h3>Relier Excel à cette feuille de route</h3><p style="color:var(--mute);margin-top:0">Chaque onglet peut être branché dans votre propre classeur Excel et se mettre à jour d'un clic, ou toutes les X minutes.</p>
+<ol><li>Dans Excel : <b>Données</b> → <b>À partir du Web</b> (Windows) ou <b>Données</b> → <b>Obtenir des données</b> → <b>Web</b>.</li><li>Collez l'adresse de l'onglet voulu ci-dessous, puis <b>OK</b> → <b>Charger</b>.</li><li>Pour actualiser : <b>Données</b> → <b>Actualiser tout</b>, ou dans les propriétés de la requête, « Actualiser toutes les 5 minutes ».</li></ol><div id="links"></div><div style="text-align:right;margin-top:12px"><button onclick="dlg.close()">Fermer</button></div></dialog>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js" defer></script>
+<script src="/xlroute.js"></script>
+<script>
+const T=new URLSearchParams(location.search).get('t'),$=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let D=null,cur=-1,last=0;
+const col=n=>'#'+xlDom(n)[0];
+function cell(v,h){const s=String(v??'');const k=XL_ST[s];if(k)return `<span class="chip" style="background:#${k[0]};color:#${k[1]}">${esc(s)}</span>`;
+  if(/%$/.test(s)){const p=parseInt(s),kk=p===100?XL_ST.Fait:p>0?XL_ST['En cours']:XL_ST['À faire'];return `<span class="chip" style="background:#${kk[0]};color:#${kk[1]}">${esc(s)}</span>`}
+  if(/Téléphone/.test(h)&&s)return `<a href="tel:${esc(s.replace(/[^\d+]/g,''))}">${esc(s)}</a>`;if(/@/.test(s)&&/mail/i.test(h))return `<a href="mailto:${esc(s)}">${esc(s)}</a>`;
+  if(/Montant/.test(h)&&typeof v==='number')return v.toLocaleString('fr-FR')+' €';return esc(s).replace(/\n/g,'<br>')}
+function ago(){if(!last)return'';const m=Math.round((Date.now()-last)/60000);return m<1?'à l\'instant':m<60?'il y a '+m+' min':'le '+new Date(last).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})}
+function render(){if(!D)return;$('#title').innerHTML=esc(D.title)+'<small>'+esc([D.subtitle,'Mise à jour '+ago()].filter(Boolean).join(' · '))+'</small>';document.title=D.title+' — Feuille de route';
+  const S=D.sheets;$('#tabs').innerHTML=`<a style="--k:#1f2a2e" class="${cur<0?'on':''}" data-i="-1">Sommaire</a>`+S.map((s,i)=>`<a style="--k:${col(s.name)}" class="${i===cur?'on':''}" data-i="${i}">${esc(s.name)}<span>${s.rows.length}</span></a>`).join('');
+  if(cur<0){$('#main').innerHTML=`<div class="cards">${S.map((s,i)=>`<button class="card" style="--k:${col(s.name)}" data-i="${i}"><b>${esc(s.name)}</b><small>${esc(xlDom(s.name)[1])} · ${s.rows.length} ligne(s)</small></button>`).join('')}</div><p style="color:var(--mute);font-size:13px">Cette page se met à jour toute seule dès que la régie modifie le projet. Lien privé : ne le diffusez qu'aux personnes concernées.</p>`;return}
+  const s=S[cur];$('#main').innerHTML=`<div class="sheet" style="--k:${col(s.name)}"><div class="sh"><h2>${esc(s.name)}</h2><p>${esc(xlDom(s.name)[1])} · ${s.rows.length} ligne(s)</p></div>${s.rows.length?`<div class="scroll"><table><thead><tr>${s.head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${s.rows.map(r=>`<tr>${r.map((v,i)=>`<td>${cell(v,s.head[i])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:'<div class="empty">Rien pour l\'instant.</div>'}</div>`}
+async function pull(){try{const r=await fetch('/api/share?t='+encodeURIComponent(T),{cache:'no-store'}),j=await r.json();if(!r.ok)throw new Error(j.error);
+  if(!D||j.updated!==last){D=j;last=j.updated;if(cur>=D.sheets.length)cur=-1}$('#live').className='live';$('#liveT').textContent='En direct';render()}
+  catch(e){$('#live').className='live off';$('#liveT').textContent=D?'Hors ligne':'Indisponible';if(!D)$('#main').innerHTML='<div class="empty">'+esc(e.message||'Feuille de route introuvable')+'</div>'}}
+document.addEventListener('click',ev=>{const a=ev.target.closest('[data-i]');if(a){cur=+a.dataset.i;render();scrollTo(0,0)}});
+$('#xl').onclick=async()=>{if(!D)return;const b=$('#xl');b.textContent='Préparation…';try{const buf=await xlRoute(ExcelJS,{...D,updated:last});const u=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})),a=document.createElement('a');a.href=u;a.download=('Feuille de route '+D.title).replace(/[^\p{L}\p{N} ._-]/gu,'')+'.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000)}catch(e){alert('Téléchargement impossible : '+e.message)}b.textContent='Télécharger en Excel'};
+$('#xlLive').onclick=()=>{if(!D)return;$('#links').innerHTML=D.sheets.map((s,i)=>{const u=location.origin+'/api/share?t='+encodeURIComponent(T)+'&csv='+i;return `<div class="row"><b style="min-width:110px;color:${col(s.name)}">${esc(s.name)}</b><code>${esc(u)}</code><button onclick="navigator.clipboard.writeText('${u}');this.textContent='Copié'">Copier</button></div>`}).join('');dlg.showModal()};
+if(!T){$('#main').innerHTML='<div class="empty">Lien incomplet.</div>'}else{pull();setInterval(pull,30000);setInterval(()=>{const sm=document.querySelector('#title small');if(D&&sm)sm.textContent=[D.subtitle,'Mise à jour '+ago()].filter(Boolean).join(' · ')},60000)}
+</script></body></html>
