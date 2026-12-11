@@ -2407,8 +2407,7 @@ function rgSay(txt){if(RG.voice&&txt&&rgNat()){rgSayNat(txt).catch(()=>{try{loca
   u.onend=u.onerror=()=>{clearInterval(iv);rgAll().forEach(g=>g.classList.remove('talk'));if(RG.state==='speak')rgState('idle')};speechSynthesis.speak(u)}catch(e){rgMouth(2000)}}
 function rgMouth(ms){rgState('speak');let o=0;const iv=setInterval(()=>{o^=1;rgAll().forEach(g=>g.classList.toggle('talk',!!o))},150);setTimeout(()=>{clearInterval(iv);rgAll().forEach(g=>g.classList.remove('talk'));rgState('idle')},ms)}
 function rgBtn(){if($('#rgBtn'))return;const b=document.createElement('button');b.id='rgBtn';b.type='button';b.setAttribute('aria-label','Parler à Slate, l\'assistant');b.innerHTML=rgSvg('');b.onclick=()=>{rgOpen();if(typeof qWin==='function')setTimeout(()=>qWin('asst'),300)};document.body.appendChild(b)}
-function rgGreet(){const e=E(),j=e.date?Math.round((pd(e.date)-pd(todayIso()))/864e5):null;const h=new Date().getHours();
- return `${h<18?'Bonjour':'Bonsoir'} ! Je suis Slate, votre assistant de régie.${j!=null?` ${j>0?'J-'+j:j===0?'C\'est le jour J':'J+'+(-j)} pour ${e.nom}.`:''} Posez-moi une question ou donnez-moi une consigne : un horaire, un transfert, une course…`}
+function rgGreet(){return 'Comment puis-je vous aider ?'}
 function rgOpen(full){rgUnlock();if(full!==undefined)RG.full=!!full;let w=$('#rgWin');if(!w){w=document.createElement('section');w.id='rgWin';w.setAttribute('aria-label','Slate, assistant de régie');document.body.appendChild(w)}
  if(!RG.log.length)RG.log.push({who:'r',t:rgGreet()});w.classList.toggle('full',RG.full);rgDraw();w.classList.add('on');RG.open=true;setTimeout(()=>$('#rgTxt')?.focus(),300);
  if(RG.log.length===1)setTimeout(()=>rgSay(RG.log[0].t),350)}
@@ -2424,11 +2423,11 @@ function rgDraw(){const w=$('#rgWin');if(!w)return;if(RG.full&&typeof rgDrawFull
  rgState(RG.state);const L=$('#rgLog');L.scrollTop=L.scrollHeight}
 async function rgAsk(t){t=(t||'').trim();if(!t)return;if(RG.busy){toast('Slate réfléchit encore, un instant…');return}const ta0=$('#rgTxt');if(ta0)ta0.value='';RG.log.push({who:'u',t});RG.res=null;RG.busy=true;rgState('think');rgDraw();
  const hist=RG.log.slice(-7,-1).map(m=>(m.who==='u'?'Régisseur : ':'Slate : ')+m.t).join('\n');
- let r;try{r=await Promise.race([new Promise((_,rej)=>setTimeout(()=>rej({message:'délai dépassé'}),45000)),aiJson(`Tu es Slate, l'assistant de régie chaleureux et efficace de l'application Event Slate. Tu vouvoies le régisseur. Réponses courtes (2 phrases maximum, 4 pour un point d'avancement), naturelles à l'oral, sans liste ni symbole.
+ let r;try{r=await Promise.race([new Promise((_,rej)=>setTimeout(()=>rej({message:'délai dépassé'}),45000)),aiJson(`Tu es Slate, l'assistant de régie de l'application Event Slate. Tu vouvoies le régisseur. Tu es dans l'accompagnement, jamais dans le récital : tu écoutes, tu réponds exactement à ce qui est demandé, sans dérouler tout ce que tu sais, sans formule de politesse ni présentation. Une ou deux phrases courtes, naturelles à l'oral, sans liste ni symbole. Quand c'est utile, termine par une seule question courte pour aider la personne à avancer (par exemple lui proposer de s'en occuper), puis laisse-la parler.
 Contexte de l'événement (JSON) : ${JSON.stringify(asstCtx())}
 Avancement du projet (phases, prestataires, devis, équipe) : ${ctx()}
 Aujourd'hui : ${todayIso()}, soit ${jx()} avant l'événement.
-Pour « où en est le projet », fais un point clair en 3 ou 4 phrases : avancement, ce qui est bloqué ou en retard, la prochaine priorité.
+Pour « où en est le projet », donne l'essentiel en 2 ou 3 phrases (avancement, ce qui bloque), puis demande par quoi la personne veut commencer.
 Échanges précédents :
 ${hist||'(aucun)'}
 Message du régisseur : « ${t} »
@@ -2449,7 +2448,7 @@ document.addEventListener('click',ev=>{const c=ev.target.closest('[data-rgc]');i
 document.addEventListener('change',ev=>{if(ev.target.id==='rgVoiceSel'){try{localStorage.setItem('pe.slate.voice',ev.target.value)}catch(e){}rgUnlock();rgSay('Voici ma voix. Elle vous convient ?')}});
 document.addEventListener('keydown',ev=>{if(ev.target.id==='rgTxt'&&ev.key==='Enter'&&!ev.shiftKey){ev.preventDefault();rgAsk(ev.target.value)}if(ev.key==='Escape'&&RG.open)rgClose()});
 if('speechSynthesis' in window)try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{}}catch(e){}
-A.rgPoint=()=>{rgOpen(true);setTimeout(()=>rgAsk('Où en est le projet ?'),500)};
+A.rgPoint=()=>{rgOpen(true)};
 /* ---------- Point avec Slate : page plein écran, personnage au centre, ondes animées ---------- */
 (()=>{const st=document.createElement('style');st.textContent=`
 #rgWin.full{background:radial-gradient(110% 85% at 50% 36%,#ffffff 0%,#f7faf8 50%,#edf3f0 100%);color:#1d2422}
