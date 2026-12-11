@@ -7,9 +7,10 @@ import mcp from '../../api/mcp.js';
 import ai from '../../api/ai.js';
 import vtc from '../../api/vtc.js';
 import share from '../../api/share.js';
+import push from '../../api/push.js';
 import gstart from '../../api/google/start.js';
 import gcallback from '../../api/google/callback.js';
-const ROUTES = { health, account, inbound, mcp, ai, vtc, share, 'google/start': gstart, 'google/callback': gcallback };
+const ROUTES = { health, account, inbound, mcp, ai, vtc, share, push, 'google/start': gstart, 'google/callback': gcallback };
 export async function onRequest({ request, env, params }) {
   globalThis.__bindings = env;
   globalThis.process = globalThis.process || {};

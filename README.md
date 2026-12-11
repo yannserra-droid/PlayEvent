@@ -22,7 +22,14 @@ Application de pilotage pour régisseurs (spectacle vivant, événementiel). Le 
 5. **Hébergement** : importer ce dépôt dans Cloudflare Workers (ou Vercel), renseigner les variables de `.env.example`, déployer.
 6. **Vérification Google** (pour ouvrir à tous les Gmail) : soumettre l'application depuis l'écran de consentement. La portée Gmail est « restreinte » : Google demande une politique de confidentialité, une vidéo de démonstration et une évaluation de sécurité (CASA) annuelle par un laboratoire agréé. Une fois validée, tous les utilisateurs Gmail peuvent se connecter ; seule l'évaluation annuelle est à renouveler.
 
+## Secrets à saisir dans Cloudflare (Paramètres → Variables et secrets)
+- `SUPABASE_SERVICE_KEY` : clé service_role du projet Supabase « playevent » (Paris).
+- `TOKEN_KEY` : 32 octets aléatoires en base64 (chiffrement des accès Gmail).
+- `VAPID_PRIVATE` : clé privée des notifications push (la clé publique est dans `wrangler.toml`).
+- Plus tard : `MISTRAL_API_KEY` (IA), `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` (Gmail), `INBOUND_DOMAIN` / `INBOUND_SECRET` (adresses PlayEvent).
+
 ## Sécurité
+- Connexion obligatoire avec double authentification (mot de passe + code TOTP d'une application d'authentification), gérée par Supabase Auth ; le serveur refuse toute session qui n'a pas validé le second facteur.
 - Les jetons Google sont chiffrés (AES-256-GCM, `TOKEN_KEY`) ; la base n'est accessible qu'au serveur (RLS sans politique).
 - Le compte régisseur est identifié par une clé aléatoire conservée dans le navigateur (seule son empreinte SHA-256 est en base).
 - Le webhook de réception exige `INBOUND_SECRET`. Message de 20 Mo max.

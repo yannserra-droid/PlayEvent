@@ -18,3 +18,5 @@ run_worker_first = ["/api/*"]
 SUPABASE_URL = "https://mnmrhcpzqqvjtacpxcwm.supabase.co"
 SUPABASE_PUBLISHABLE_KEY = "sb_publishable_-eKiXGjRgh9pqQxbzBjE4w_fWwNX02Z"
 PUBLIC_URL = "https://playevent.ispra-pro.workers.dev"
+# Clé publique des notifications push (la clé privée VAPID_PRIVATE est un secret Cloudflare)
+VAPID_PUBLIC = "BEElp-HDKoV4-dJ9D2w5P1AS0tKQVP8s8F9BtsaB4S8a2h7yWoX6LHUECppblFwQZ0bqHcmae6qkbhuF6yyXPgc"

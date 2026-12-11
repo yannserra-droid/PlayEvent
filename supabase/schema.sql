@@ -70,3 +70,16 @@ alter table shares enable row level security;
 create index if not exists vtc_links_by_account on vtc_links(account_id);
 create index if not exists vtc_replies_by_account on vtc_replies(account_id, id desc);
 create index if not exists vtc_replies_by_link on vtc_replies(link_id);
+
+-- Notifications push (un abonnement par appareil)
+create table if not exists push_subs (
+  id bigint generated always as identity primary key,
+  account_id uuid not null references accounts(id) on delete cascade,
+  endpoint text unique not null,
+  p256dh text not null,
+  auth text not null,
+  agent text,
+  created_at timestamptz default now()
+);
+create index if not exists push_subs_by_account on push_subs(account_id);
+alter table push_subs enable row level security;
