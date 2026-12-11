@@ -11,10 +11,16 @@ directory = "./public"
 binding = "ASSETS"
 run_worker_first = ["/api/*"]
 
+# Adresse publique : app.eventslate.io (domaine géré dans ce compte Cloudflare ; DNS et certificat créés automatiquement)
+# L'adresse playevent.ispra-pro.workers.dev reste active.
+routes = [
+  { pattern = "app.eventslate.io", custom_domain = true }
+]
+
 # Feuilles de route partagées : table « shares » de la base Supabase de Paris (pas de stockage Cloudflare).
 
 # Réglages publics (les clés secrètes se saisissent dans Cloudflare : SUPABASE_SERVICE_KEY, TOKEN_KEY…)
 [vars]
 SUPABASE_URL = "https://mnmrhcpzqqvjtacpxcwm.supabase.co"
 SUPABASE_PUBLISHABLE_KEY = "sb_publishable_-eKiXGjRgh9pqQxbzBjE4w_fWwNX02Z"
-PUBLIC_URL = "https://playevent.ispra-pro.workers.dev"
+PUBLIC_URL = "https://app.eventslate.io"
