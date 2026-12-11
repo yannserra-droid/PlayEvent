@@ -83,3 +83,10 @@ create table if not exists push_subs (
 );
 create index if not exists push_subs_by_account on push_subs(account_id);
 alter table push_subs enable row level security;
+
+-- Accréditations : liens d'agents d'accueil / surveillance et contrôles enregistrés
+create table if not exists agent_links (token text primary key, account_id uuid references accounts(id) on delete cascade, key_hash text not null, data jsonb not null, updated bigint not null);
+create table if not exists agent_scans (id bigint generated always as identity primary key, token text not null references agent_links(token) on delete cascade, person text, nom text, zone text, ok boolean, motif text, agent text, at timestamptz default now());
+create index if not exists agent_scans_by_token on agent_scans(token, id desc);
+alter table agent_links enable row level security;
+alter table agent_scans enable row level security;
