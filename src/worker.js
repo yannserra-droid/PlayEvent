@@ -18,6 +18,11 @@ export default {
     return env.ASSETS.fetch(request);
   },
   // Cloudflare Email Routing : chaque e-mail reçu sur INBOUND_DOMAIN (ex. in.eventslate.io) est confié à /api/inbound.
+  // Cloudflare Cron (toutes les heures) : envoi automatique des feuilles de service la veille, à l'heure choisie.
+  async scheduled(event, env, ctx) {
+    const request = new Request('https://app.eventslate.io/api/fsauto', { method: 'POST', headers: { 'x-playevent-key': env.INBOUND_SECRET || '' } });
+    ctx.waitUntil(onRequest({ request, env, params: { path: ['fsauto'] } }).then(async r => console.log('fsauto', r.status, (await r.text()).slice(0, 500))));
+  },
   async email(message, env) {
     const buf = new Uint8Array(await new Response(message.raw).arrayBuffer());
     if (buf.length > 20e6) { message.setReject && message.setReject('Message trop volumineux (20 Mo max)'); return; }

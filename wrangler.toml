@@ -21,3 +21,7 @@ run_worker_first = true
 SUPABASE_URL = "https://mnmrhcpzqqvjtacpxcwm.supabase.co"
 SUPABASE_PUBLISHABLE_KEY = "sb_publishable_-eKiXGjRgh9pqQxbzBjE4w_fWwNX02Z"
 PUBLIC_URL = "https://app.eventslate.io"
+
+# Envoi automatique des feuilles de service la veille (contrôle toutes les heures, envoi à l'heure choisie)
+[triggers]
+crons = ["0 * * * *"]

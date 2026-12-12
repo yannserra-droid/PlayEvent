@@ -78,3 +78,4 @@ module.exports = async (req, res) => {
     send(res, 200, { payload: await T[b.tool](a, b.input || {}) });
   } catch (e) { send(res, e.code === 'needs_reauth' || e.code === 'mfa_required' ? 401 : 500, { code: e.code, error: e.message }); }
 };
+module.exports.deliver = deliver;
