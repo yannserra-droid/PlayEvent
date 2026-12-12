@@ -103,3 +103,6 @@ create table if not exists user_docs (
 create index if not exists user_docs_updated on user_docs (user_id, updated_at);
 alter table user_docs enable row level security;
 revoke all on user_docs from anon, authenticated;
+
+-- Durcissement (déc. 2026) : RLS forcée partout, aucun droit pour anon / authenticated, tout passe par le serveur.
+-- Voir la migration « hardening_max_protection ».

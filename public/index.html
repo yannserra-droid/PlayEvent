@@ -1950,16 +1950,19 @@ A.peGmailOff=async()=>{if(!confirm('Déconnecter Gmail de Event Slate ?'))return
 A.peInbox=()=>{inbox=null;msgTab='tout';location.hash='messages';setTimeout(()=>A.mSearch(),60)};
 const PE_GUIDE=[['Gmail','Paramètres (roue dentée) → Voir tous les paramètres → Transfert et POP/IMAP → Ajouter une adresse de transfert. Collez votre adresse Event Slate. Google envoie un code de confirmation : il apparaît dans Messages de Event Slate, cliquez le lien. Choisissez ensuite « Transférer une copie… et conserver la copie Gmail dans la boîte de réception ». Astuce : pour ne transférer que le travail, créez plutôt un filtre (ex. de : vos prestataires) avec l\'action « Transférer à ».'],['Outlook / Microsoft 365','Paramètres → Courrier → Règles → Ajouter une règle → Condition « S\'applique à tous les messages » (ou un expéditeur) → Action « Transférer à » votre adresse Event Slate. Certaines entreprises bloquent le transfert externe : demandez à votre service informatique.'],['Orange, Free, SFR, iCloud…','Dans le webmail : Préférences → Transfert / Redirection → saisissez votre adresse Event Slate et cochez « conserver une copie ».'],['Juste un e-mail','Vous pouvez aussi transférer à la main un e-mail précis (devis, fiche technique, feuille de route) vers votre adresse Event Slate.']];
 /* ---------- Assistant de connexion des e-mails (deux scénarios) ---------- */
-let mwStep='';
+let mwStep='',mwI=0,mwPv=null,mwBase=0,mwT=0;
 const mwProv=m=>{const d=String(m||'').split('@')[1]||'';return /gmail|googlemail/i.test(d)?0:/outlook|hotmail|live|msn|office/i.test(d)?1:/orange|wanadoo|free|sfr|neuf|icloud|me\.com|laposte|yahoo/i.test(d)?2:-1};
 function mailWizard(){if(!HOSTED||window.claude)return;const mail=S.cfg.email||AUTH.email||'',isG=mwProv(mail)===0,g=HOSTED.google,acc=peAcc;
- if(mwStep==='fwd'&&acc){const k=mwProv(mail),G=k>=0?[PE_GUIDE[k]]:PE_GUIDE.slice(0,3);
-  drawer('Transférer vos e-mails',`<p class="mute" style="margin-top:0">Votre adresse Event Slate personnelle : tout e-mail qui y arrive est lu et rangé dans vos événements.</p>
-  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--soft);border-radius:12px;padding:12px 14px;margin:8px 0 14px"><b style="font-size:15.5px;word-break:break-all;flex:1">${esc(acc.alias)}</b><button class="btn s" data-a="peCopy">Copier</button></div>
-  <h3 style="font-size:17px;margin:6px 0">${k>=0?'Pas à pas pour '+esc(G[0][0]):'Choisissez votre messagerie'}</h3>${G.map(([t,d],i)=>`<details ${k>=0||i===0?'open':''} style="border-top:1px solid var(--line);padding:10px 0"><summary style="cursor:pointer;font-weight:600">${esc(t)}</summary><ol style="font-size:13.5px;margin:8px 0 0;padding-left:18px">${d.split(/\s*→\s*|\.\s+(?=[A-ZÉ])/).filter(Boolean).map(x=>`<li style="margin:3px 0">${esc(x.replace(/\.$/,''))}</li>`).join('')}</ol></details>`).join('')}
-  ${k>=0?'<details style="border-top:1px solid var(--line);padding:10px 0"><summary style="cursor:pointer">Autre messagerie</summary>'+PE_GUIDE.filter((x,i)=>i!==k).map(([t,d])=>`<p style="font-size:13px"><b>${esc(t)}</b> : ${esc(d)}</p>`).join('')+'</details>':''}
-  <div class="card" style="padding:12px 14px;margin-top:12px;font-size:13.5px"><b>Et pour envoyer ?</b> ${HOSTED.outbound?'Les e-mails partent au nom de « '+esc(S.cfg.nom||'vous')+' via Event Slate », et les réponses arrivent dans votre boîte habituelle.':'L\'envoi depuis l\'appli avec cette option arrive bientôt ; en attendant, Event Slate prépare le texte à copier.'}</div>`,
-  `<div class="two"><button class="btn" data-a="mwBack">Retour</button><button class="btn p" data-a="mwDone">J'ai fait le transfert</button></div>`);return}
+ if(mwStep==='fwd'&&acc){const k=mwProv(mail),pv=k>=0?k:(mwPv??-1);
+  if(pv<0){drawer('Transférer vos e-mails',`<p class="mute" style="margin-top:0">Quelle messagerie utilisez-vous ?</p>${PE_GUIDE.slice(0,3).map(([t],i)=>`<button class="btn" style="width:100%;justify-content:flex-start;min-height:56px;margin-bottom:10px;font-size:16px" data-a="mwPv" data-i="${i}">${esc(t)}</button>`).join('')}`,`<button class="btn" data-a="mwBack">Retour</button>`);return}
+  const S2=[`Copiez votre adresse Event Slate : <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--soft);border-radius:12px;padding:12px 14px;margin:10px 0"><b style="font-size:15.5px;word-break:break-all;flex:1">${esc(acc.alias)}</b><button class="btn s" data-a="peCopy">Copier</button></div>`,...PE_GUIDE[pv][1].split(/\s*→\s*|\.\s+(?=[A-ZÉ])/).filter(Boolean).map(x=>esc(x.replace(/\.$/,'')).replace(/votre adresse Event Slate/g,'<b>votre adresse Event Slate</b>')),`Envoyez-vous un e-mail de test depuis une autre adresse (ou demandez à un collègue). Event Slate le détecte tout seul.`];
+  const n=S2.length,cur=Math.min(mwI,n-1),last=cur===n-1,got=(acc.recus||0)>mwBase;
+  drawer('Transférer vos e-mails · '+PE_GUIDE[pv][0],`<div style="display:flex;gap:5px;margin:0 0 18px">${S2.map((_,i)=>`<span style="flex:1;height:5px;border-radius:3px;background:${i<=cur?'var(--acc,#e0b445)':'var(--line,#e6e3dc)'}"></span>`).join('')}</div>
+  <div class="mute" style="font-size:13px;font-weight:600;letter-spacing:.04em">ÉTAPE ${cur+1} SUR ${n}</div><div style="font-size:19px;line-height:1.5;margin:8px 0 16px">${S2[cur]}</div>
+  ${last?(got?`<div class="card" style="padding:16px;border-color:var(--teal)"><b style="font-size:17px">✓ Bravo, votre premier e-mail est arrivé !</b><div class="mute" style="margin-top:6px">Le transfert fonctionne. Vos prochains e-mails seront analysés et rangés automatiquement.</div></div>`:`<div class="card" style="padding:16px;display:flex;gap:12px;align-items:center"><span class="mw-pulse" aria-hidden="true"></span><div><b>En attente de votre e-mail de test…</b><div class="mute" style="font-size:13px">La page se met à jour toute seule dès qu'il arrive.</div></div></div>`):''}
+  ${cur>0&&!last?`<p class="mute" style="font-size:13px">Bloqué ? <a href="#" data-a="mwHelp">Voir toutes les étapes d'un coup</a></p>`:''}`,
+  `<div class="two"><button class="btn" data-a="${cur?'mwPrev':'mwBack'}" style="min-height:52px">Précédent</button>${last?`<button class="btn p" data-a="mwDone" style="min-height:52px">${got?'Terminer':'Passer ce test'}</button>`:`<button class="btn p" data-a="mwNext" style="min-height:52px">C'est fait, étape suivante</button>`}</div>`);
+  if(last&&!got)mwWatch();return}
  drawer('Connectez votre boîte mail',`<p class="mute" style="margin-top:0">Event Slate lit vos e-mails (devis, riders, plans, listes d'équipes, horaires) pour remplir vos événements. Choisissez comment le relier : vous pourrez changer plus tard dans Réglages → Messagerie.</p>
  ${acc?'':`<div class="two"><label class="fl"><span>Votre nom</span><input id="mwNom" value="${esc(S.cfg.nom||'')}" placeholder="Prénom Nom"></label><label class="fl"><span>Votre e-mail habituel</span><input id="mwMail" type="email" value="${esc(mail)}" placeholder="vous@exemple.fr"></label></div>`}
  <div class="card" style="padding:16px;margin:12px 0;${isG?'border-color:var(--teal)':''}"><div style="display:flex;gap:8px;align-items:center"><b style="font-size:16px">1. Connecter Gmail</b>${isG?'<span class="pill ok">conseillé pour vous</span>':''}</div>
@@ -1971,8 +1974,12 @@ function mailWizard(){if(!HOSTED||window.claude)return;const mail=S.cfg.email||A
  `<button class="btn" data-a="mwLater">Plus tard</button>`)}
 async function mwEnsure(){if(peAcc)return true;const nom=($('#mwNom')?.value||S.cfg.nom||'').trim(),mail=($('#mwMail')?.value||'').trim();if(nom.length<2){toast('Indiquez votre nom');return false}
  try{peAcc=await peApi('account',{body:{nom}});if(!S.cfg.nom)S.cfg.nom=nom;if(mail&&!S.cfg.email)S.cfg.email=mail;save();return true}catch(e){toast(e.message);return false}}
-A.mwGo=async b=>{b.disabled=true;if(!await mwEnsure()){b.disabled=false;return}if(b.dataset.k==='gmail'){try{const r=await peApi('google/start',{method:'POST'});location.href=r.url}catch(e){toast(e.message);b.disabled=false}}else{mwStep='fwd';mailWizard()}};
-A.mwBack=()=>{mwStep='';mailWizard()};
+A.mwGo=async b=>{b.disabled=true;if(!await mwEnsure()){b.disabled=false;return}if(b.dataset.k==='gmail'){try{const r=await peApi('google/start',{method:'POST'});location.href=r.url}catch(e){toast(e.message);b.disabled=false}}else{mwStep='fwd';mwI=0;mwBase=peAcc?.recus||0;mailWizard()}};
+A.mwPv=b=>{mwPv=+b.dataset.i;mwI=0;mailWizard()};
+A.mwNext=()=>{mwI++;mailWizard()};A.mwPrev=()=>{mwI=Math.max(0,mwI-1);mailWizard()};
+A.mwHelp=ev=>{const k=mwPv??mwProv(S.cfg.email);const G=PE_GUIDE[k>=0?k:0];toast(G[1],12000)};
+function mwWatch(){clearTimeout(mwT);mwT=setTimeout(async()=>{if(mwStep!=='fwd'||!$('#dr')?.classList.contains('on'))return;try{peAcc=await peApi('account')}catch(e){}mailWizard()},8000)}
+A.mwBack=()=>{mwStep='';mwPv=null;mailWizard()};
 A.mwDone=()=>{S.cfg.mailWizard='done';save();mwStep='';A.close();A.peInbox()};
 A.mwLater=()=>{S.cfg.mailWizard='later';save();A.close();toast('Vous retrouverez ces options dans Réglages → Messagerie')};
 A.mwOpen=()=>{mwStep='';mailWizard()};
@@ -2688,7 +2695,9 @@ A.rgPoint=()=>{rgOpen(true)};
 .rgw.happy .bars{transform:scaleY(.8)}
 @media (prefers-reduced-motion:reduce){.rgw .b{animation:none}}
 .sfAv{visibility:hidden}
-.sfHist.on{display:block}.sfHist .m{padding:8px 0;border-bottom:1px solid #1d242212;font-size:14.5px}.sfHist .m b{display:block;font-size:12px;opacity:.6}
+.sfHist.on{display:block}
+body:has(#dr.on) #rgBtn{display:none}
+.mw-pulse{width:14px;height:14px;border-radius:50%;background:#e0b445;flex:none;animation:mwp 1.2s ease-in-out infinite}@keyframes mwp{50%{transform:scale(1.6);opacity:.4}}.sfHist .m{padding:8px 0;border-bottom:1px solid #1d242212;font-size:14.5px}.sfHist .m b{display:block;font-size:12px;opacity:.6}
 @media(max-width:600px){.sfTop select{max-width:110px}.sfCap .a{font-size:18px}.sfMic{width:60px;height:60px}}
 @media (prefers-reduced-motion:reduce){.sfMic.on{animation:none}}`;document.head.appendChild(st)})();
 let SF={hist:false,raf:0,t0:0};
