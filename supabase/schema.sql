@@ -90,3 +90,16 @@ create table if not exists agent_scans (id bigint generated always as identity p
 create index if not exists agent_scans_by_token on agent_scans(token, id desc);
 alter table agent_links enable row level security;
 alter table agent_scans enable row level security;
+
+-- Synchronisation cloud des données (un document JSON par clé : base, ev_<id>). Accès serveur uniquement.
+create table if not exists user_docs (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  k text not null check (length(k) <= 80),
+  json text not null,
+  v bigint not null default 1,
+  updated_at timestamptz not null default now(),
+  primary key (user_id, k)
+);
+create index if not exists user_docs_updated on user_docs (user_id, updated_at);
+alter table user_docs enable row level security;
+revoke all on user_docs from anon, authenticated;

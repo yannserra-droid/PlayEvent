@@ -393,8 +393,41 @@ function save(){
     if(store==='db'&&canSave){for(const k in d){if(lastSaved[k]===d[k])continue;try{await dbRef.doc(k).set({json:d[k]});lastSaved[k]=d[k]}catch(e){toast('Enregistrement impossible pour le moment');return}}
       for(const k in lastSaved)if(!(k in d)){try{await dbRef.doc(k).delete()}catch(e){}delete lastSaved[k]}}
     else if(store==='local'){try{localStorage.setItem('conduite.v1',JSON.stringify(d))}catch(e){}}
+    else if(store==='cloud'){try{localStorage.setItem('conduite.v1',JSON.stringify(d))}catch(e){}cloudPush()}
   },700);
 }
+/* ---------- Synchronisation cloud (version hébergée) ---------- */
+const CL={ver:{},since:'',busy:false,retry:0,poll:0,dirtyRender:false};
+function cloudApply(k,json){try{const o=JSON.parse(json);
+  if(k==='base'){S.cfg=o.cfg||{};S.providers=o.providers||[];S.techs=o.techs||[];const ids=o.evIds||[];S.events=S.events.filter(e=>ids.includes(e.id));if(!ids.includes(S.cur)&&o.cur)S.cur=o.cur}
+  else if(k.startsWith('ev_')){const i=S.events.findIndex(e=>e.id===o.id);if(i>=0)S.events[i]=o;else S.events.push(o)}}catch(e){}}
+async function cloudStart(){if(store==='db'||!HOSTED||!peTok()||store==='cloud')return;
+  try{const r=await peApi('store'),D=Object.fromEntries((r.docs||[]).map(d=>[d.k,d]));CL.since=r.now||'';
+   let owner='';try{owner=localStorage.getItem('conduite.owner')||''}catch(e){}
+   if(D.base){if(!S.demo&&owner!==AUTH.uid){try{localStorage.setItem('conduite.v1.avant-cloud',localStorage.getItem('conduite.v1')||'')}catch(e){}}
+    const base=JSON.parse(D.base.json),evs=(base.evIds||[]).map(id=>D['ev_'+id]).filter(Boolean).map(d=>JSON.parse(d.json));
+    S={v:1,demo:false,cur:base.cur,cfg:base.cfg||{},providers:base.providers||[],techs:base.techs||[],events:evs.length?evs:[newEvent()]};
+    lastSaved={};CL.ver={};for(const k in D){lastSaved[k]=D[k].json;CL.ver[k]=D[k].v}}
+   else{lastSaved={};CL.ver={};if(owner&&owner!==AUTH.uid){S=demo()}}
+   try{localStorage.setItem('conduite.owner',AUTH.uid||'')}catch(e){}
+   store='cloud';canSave=true;render();
+   if(!D.base&&!S.demo){toast('Envoi de vos événements dans votre espace en ligne…');cloudPush()}
+   clearInterval(CL.poll);CL.poll=setInterval(cloudPull,30000)}
+  catch(e){toast('Synchronisation indisponible pour le moment : vos données restent sur cet appareil',5000)}}
+async function cloudPush(){if(store!=='cloud'||CL.busy||S.demo)return;const d=docs(),put=[],del=[];
+  for(const k in d)if(lastSaved[k]!==d[k])put.push({k,json:d[k],v:CL.ver[k]||0});for(const k in lastSaved)if(!(k in d))del.push(k);
+  if(!put.length&&!del.length)return;CL.busy=true;
+  try{const r=await peApi('store',{body:{put,del}});const sent=Object.fromEntries(put.map(p=>[p.k,p.json]));
+   (r.ok||[]).forEach(x=>{lastSaved[x.k]=sent[x.k];CL.ver[x.k]=x.v});del.forEach(k=>{delete lastSaved[k];delete CL.ver[k]});
+   if((r.conflicts||[]).length){r.conflicts.forEach(c=>{cloudApply(c.k,c.json);lastSaved[c.k]=c.json;CL.ver[c.k]=c.v});toast('Modifié sur un autre appareil : la version la plus récente a été chargée',5000);render()}
+   CL.retry=0;CL.busy=false;if(Object.keys(docs()).some(k=>docs()[k]!==lastSaved[k]))setTimeout(cloudPush,500)}
+  catch(e){CL.busy=false;CL.retry=Math.min(6,CL.retry+1);setTimeout(cloudPush,5000*CL.retry)}}
+async function cloudPull(){if(store!=='cloud'||CL.busy||document.hidden||!peTok())return;const d=docs();if(Object.keys(d).some(k=>d[k]!==lastSaved[k]))return cloudPush();
+  try{const r=await peApi('store'+(CL.since?'?since='+encodeURIComponent(CL.since):''));CL.since=r.now||CL.since;let n=0;
+   const L=(r.docs||[]).sort((a,b)=>a.k==='base'?-1:b.k==='base'?1:0);for(const x of L){if((CL.ver[x.k]||0)>=x.v)continue;cloudApply(x.k,x.json);lastSaved[x.k]=x.json;CL.ver[x.k]=x.v;n++}
+   if(n){if($('#dr')?.classList.contains('on'))CL.dirtyRender=true;else render()}}catch(e){}}
+window.addEventListener('online',()=>{if(store==='cloud')cloudPush()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&store==='cloud')cloudPull()});
 async function initStore(){
   const C=window.claude;
   if(C){try{const db=await C.use('db'),us=await C.use('user');
@@ -474,7 +507,7 @@ function render(){
   renderMobile();applyTheme();if(typeof accrAfter==='function')setTimeout(accrAfter,0);if(typeof questAfter==='function')setTimeout(questAfter,0);if(typeof regisAfter==='function')setTimeout(regisAfter,0);
   $('#links').innerHTML=NAV.filter(([k])=>k!=='slate').map(([k,l])=>`<a href="#${k}" class="${k===view?'on':''}">${l}</a>`).join('');
   $('#nr').innerHTML=`<a class="asstb2${view==='slate'?' on':''}" href="#slate" title="Faire le point avec Slate"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="6.5" opacity=".6"/><circle cx="12" cy="12" r="10" opacity=".3"/></svg><span>Assistant</span></a>`+`<select data-a="pick" aria-label="Événement">${S.events.map(x=>`<option value="${x.id}" ${x.id===e.id?'selected':''}>${esc(x.nom)}</option>`).join('')}<option value="__new">+ Nouvel événement</option></select><span style="color:#cfd3d1" aria-hidden="true">${I.bell}</span><span class="me">${av(S.cfg.nom||'Régie',30)}<span>${esc(S.cfg.nom||'Régisseur')}</span></span>`;
-  $('#view').innerHTML=(window.claude||HOSTED?'':'<div class="card" style="margin:-20px 0 22px;padding:12px 16px;border-color:var(--amb-i);font-size:13px"><b>Version autonome</b> — les données restent dans ce navigateur. Gmail, l\'IA, les agendas Google et le stockage de fichiers ne fonctionnent que dans la version ouverte depuis Claude.</div>')+(V[view]||V.suivi)()+(S.demo?'<p class="mute" style="font-size:12px;margin-top:28px">Données d\'exemple, rien n\'est enregistré tant que vous ne modifiez rien.</p>':'')+`<p class="mute" style="font-size:12px">${store==='db'?'Enregistré dans votre compte Claude':store==='local'?'Enregistré dans ce navigateur':store==='ro'?'Lecture seule : base injoignable':'Aperçu'}</p>`;
+  $('#view').innerHTML=(window.claude||HOSTED?'':'<div class="card" style="margin:-20px 0 22px;padding:12px 16px;border-color:var(--amb-i);font-size:13px"><b>Version autonome</b> — les données restent dans ce navigateur. Gmail, l\'IA, les agendas Google et le stockage de fichiers ne fonctionnent que dans la version ouverte depuis Claude.</div>')+(V[view]||V.suivi)()+(S.demo?'<p class="mute" style="font-size:12px;margin-top:28px">Données d\'exemple, rien n\'est enregistré tant que vous ne modifiez rien.</p>':'')+`<p class="mute" style="font-size:12px">${store==='db'?'Enregistré dans votre compte Claude':store==='cloud'?'☁ Synchronisé dans votre espace en ligne (serveurs à Paris) — disponible sur tous vos appareils':store==='local'?'Enregistré dans ce navigateur':store==='ro'?'Lecture seule : base injoignable':'Aperçu'}</p>`;
 }
 const V={};
 
@@ -699,7 +732,7 @@ A.saveEdit=()=>{const ed=editing;if(!ed)return;const F=FORMS[ed.k],key=F.key||'i
   if(ed.k==='course'){setSt(o,o.statut||'À acheter');o.nouveau=false}
   if(ed.isNew)L.push(o);save();A.close();render();toast(ed.isNew?'Créé':'Enregistré')};
 A.delEdit=()=>{const ed=editing,F=FORMS[ed.k],key=F.key||'id',L=F.list(),i=L.findIndex(x=>x[key]===ed.id);if(i>=0)L.splice(i,1);save();A.close();render();toast('Supprimé')};
-A.close=()=>{$('#dr').className='';$('#scrim').classList.remove('on');editing=null;composeO=null};
+A.close=()=>{$('#dr').className='';if(CL.dirtyRender){CL.dirtyRender=false;setTimeout(render,0)}$('#scrim').classList.remove('on');editing=null;composeO=null};
 
 /* ---------- Rédaction d'e-mails (dans le panneau) ---------- */
 let composeO=null;
@@ -1805,7 +1838,7 @@ const AERR=m=>/Invalid login/i.test(m)?'E-mail ou mot de passe incorrect.':/not 
 async function authCheck(){const sb=AUTH.sb,{data:{session}}=await sb.auth.getSession();AUTH.token=session?.access_token||'';if(!session){AUTH.ok=false;if(!/^(signup|reset|sent)$/.test(AUTH.state))AUTH.state='login';return authDraw()}
   AUTH.email=session.user.email;AUTH.uid=session.user.id;const {data:a}=await sb.auth.mfa.getAuthenticatorAssuranceLevel();
   if(a.currentLevel==='aal2'&&typeof bioNeeded==='function'&&bioNeeded()){AUTH.ok=false;AUTH.state='bio';authDraw();setTimeout(()=>$('[data-a=bioTry]')?.click(),400);return}
-  if(a.currentLevel==='aal2'){AUTH.ok=true;AUTH.state='';authDraw();peAcc=await peApi('account').catch(()=>null);render();return}
+  if(a.currentLevel==='aal2'){AUTH.ok=true;AUTH.state='';authDraw();peAcc=await peApi('account').catch(()=>null);render();cloudStart();return}
   AUTH.ok=false;AUTH.state=a.nextLevel==='aal2'?'verify':'enroll';if(AUTH.state==='enroll')await authEnroll();authDraw()}
 async function authEnroll(){const sb=AUTH.sb,{data:f}=await sb.auth.mfa.listFactors();for(const x of (f?.all||[]).filter(x=>x.status!=='verified'))await sb.auth.mfa.unenroll({factorId:x.id});
   const {data,error}=await sb.auth.mfa.enroll({factorType:'totp',friendlyName:'Event Slate '+new Date().toISOString().slice(0,16)});if(error){AUTH.err=AERR(error.message);return}const q=String(data.totp.qr_code||'');let svg=q;while(/^data:image\/svg[^,]*,/.test(svg))svg=svg.slice(svg.indexOf(',')+1);if(/%3C/i.test(svg.slice(0,6)))svg=decodeURIComponent(svg);AUTH.enroll={id:data.id,qr:/^<|^<\?xml/.test(svg.trim())?'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.trim()):q,secret:data.totp.secret}}
@@ -1846,7 +1879,7 @@ async function bioUnlock(){const c=bioGet();if(!c)return true;const cred=await n
 A.bioEnable=async b=>{b.disabled=true;try{const {data:{user}}=await AUTH.sb.auth.getUser();const cred=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'Event Slate',id:location.hostname},user:{id:new TextEncoder().encode(user.id),name:user.email,displayName:user.email},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},attestation:'none',timeout:60000}});
   localStorage.setItem(bioKey(),JSON.stringify({id:b64uE(cred.rawId),at:Date.now()}));BIO.until=Date.now()+5*60e3;toast('Déverrouillage par '+bioName()+' activé sur cet appareil');render()}catch(e){toast(e.name==='NotAllowedError'?'Activation annulée':(e.message||'Activation impossible'),5000);b.disabled=false}};
 A.bioDisable=()=>{localStorage.removeItem(bioKey());toast('Déverrouillage biométrique désactivé sur cet appareil');render()};
-A.bioTry=b=>authRun(b,async()=>{await bioUnlock();AUTH.ok=true;AUTH.state='';authDraw();if(!peAcc)peAcc=await peApi('account').catch(()=>null);render()});
+A.bioTry=b=>authRun(b,async()=>{await bioUnlock();AUTH.ok=true;AUTH.state='';authDraw();if(!peAcc)peAcc=await peApi('account').catch(()=>null);render();cloudStart()});
 A.bioCode=()=>{AUTH.state='verify';AUTH.ok=false;authDraw()};
 document.addEventListener('visibilitychange',()=>{if(!AUTH.sb||!AUTH.ok||!bioGet())return;if(document.hidden)BIO.hiddenAt=Date.now();else if(BIO.hiddenAt&&Date.now()-BIO.hiddenAt>5*60e3){BIO.until=0;AUTH.ok=false;AUTH.state='bio';authDraw();setTimeout(()=>$('[data-a=bioTry]')?.click(),300)}});
 function bioRow(){if(!BIO.avail&&!bioGet())return `<p class="mute" style="font-size:12.5px;margin:10px 0 0">Le déverrouillage par visage ou empreinte n'est pas disponible sur cet appareil ou ce navigateur.</p>`;
