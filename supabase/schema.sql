@@ -106,3 +106,13 @@ revoke all on user_docs from anon, authenticated;
 
 -- Durcissement (déc. 2026) : RLS forcée partout, aucun droit pour anon / authenticated, tout passe par le serveur.
 -- Voir la migration « hardening_max_protection ».
+
+-- Boucle d'amélioration continue (12 déc. 2026) : idées et demandes d'évolution des utilisateurs.
+-- Accès serveur uniquement (RLS forcée, aucun droit pour anon/authenticated).
+create table if not exists public.feature_requests (
+  id uuid primary key default gen_random_uuid(), user_id uuid, auteur text, texte text not null, titre text, besoin text, solution text,
+  categorie text, statut text not null default 'Reçue', reponse text, votes int not null default 1, votants uuid[] not null default '{}',
+  doublon_de uuid references public.feature_requests(id) on delete set null, priorite int, pr_url text,
+  created_at timestamptz not null default now(), updated_at timestamptz not null default now());
+alter table public.feature_requests enable row level security; alter table public.feature_requests force row level security;
+revoke all on public.feature_requests from anon, authenticated;
