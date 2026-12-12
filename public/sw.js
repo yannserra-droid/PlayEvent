@@ -1,5 +1,5 @@
 // Service worker Event Slate : l'application s'ouvre et fonctionne sans réseau ; les données restent sur l'appareil.
-const VERSION = 'pe-2026-12-12-04';
+const VERSION = 'pe-2026-12-12-05';
 const SHELL = ['/', '/index.html', '/feuille.html', '/controle.html', '/xlroute.js', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png'];
 const CDN = /^https:\/\/(cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|fonts\.googleapis\.com|fonts\.gstatic\.com)\//;
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
