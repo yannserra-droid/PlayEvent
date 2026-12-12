@@ -449,7 +449,7 @@ const cap=n=>window.claude?window.claude.use(n).catch(()=>null):Promise.resolve(
 async function ai(prompt){const s=await cap('sample');if(!s)throw{message:'IA indisponible dans cette vue'};const r=await s(prompt,{cache:false});return r.text.trim()}
 
 /* ---------- Journal de diagnostic (version en ligne) : erreurs et étapes de l'assistant, pour dépanner à distance ---------- */
-const BUILD='2026-12-12-17';const PLOG=[];let plogT=0;
+const BUILD='2026-12-12-18';const PLOG=[];let plogT=0;
 function plog(kind,msg,data){try{PLOG.push({kind,msg:String(msg||'').slice(0,400),data:data||null,url:location.hash.slice(0,60)});if(PLOG.length>60)PLOG.shift();clearTimeout(plogT);plogT=setTimeout(plogFlush,1500)}catch(e){}}
 async function plogFlush(){try{if(!PLOG.length||typeof HOSTED==='undefined'||!HOSTED)return;const ev=PLOG.splice(0,40);const tok=typeof peTok==='function'?peTok():'';await fetch('/api/log',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',...(tok?{Authorization:'Bearer '+tok}:{})},body:JSON.stringify({build:BUILD,events:ev})})}catch(e){}}
 window.addEventListener('error',e=>plog('error',e.message,{src:String(e.filename||'').slice(-40),l:e.lineno,c:e.colno}));
@@ -2163,7 +2163,7 @@ V.idees=()=>{if(!ID.data&&!ID.load&&!ID.err)setTimeout(idLoad,0);const on=HOSTED
 A.idTab=b=>{ID.tab=b.dataset.v;render()};
 A.idGo=async()=>{const t=$('#idTxt').value.trim();if(t.length<8){toast('Décrivez votre besoin en une phrase');return}try{await idSend(t);ID.tab='mine';render();toast('Idée envoyée, merci !')}catch(e){toast(e.message||'Envoi impossible',5000)}};
 A.idVote=async b=>{b.disabled=true;try{await peApi('ideas',{body:{vote:b.dataset.id}});await idLoad()}catch(e){toast(e.message||'Vote impossible')}};
-A.idMic=b=>{if(!SR){recStart(t=>{const ta=$('#idTxt');ta.value=(ta.value?ta.value+' ':'')+t;b.textContent='🎙 Dicter'},(st,msg)=>{b.textContent=st==='listen'?'■ Terminer':st==='think'?'Transcription…':'🎙 Dicter';if(msg)toast(msg,5000)});return}const r=new SR();r.lang='fr-FR';r.interimResults=true;let txt=$('#idTxt').value;const base=txt?txt+' ':'';b.textContent='● J\'écoute…';r.onresult=ev=>{let t='';for(const x of ev.results)t+=x[0].transcript;$('#idTxt').value=base+t};r.onend=()=>{b.textContent='🎙 Dicter'};r.onerror=()=>{b.textContent='🎙 Dicter';toast('Dictée indisponible : écrivez votre idée')};try{r.start()}catch(e){b.textContent='🎙 Dicter'}};
+A.idMic=b=>{if(rgUseRec()){recStart(t=>{const ta=$('#idTxt');ta.value=(ta.value?ta.value+' ':'')+t;b.textContent='🎙 Dicter'},(st,msg)=>{b.textContent=st==='listen'?'■ Terminer':st==='think'?'Transcription…':'🎙 Dicter';if(msg)toast(msg,5000)});return}const r=new SR();r.lang='fr-FR';r.interimResults=true;let txt=$('#idTxt').value;const base=txt?txt+' ':'';b.textContent='● J\'écoute…';r.onresult=ev=>{let t='';for(const x of ev.results)t+=x[0].transcript;$('#idTxt').value=base+t};r.onend=()=>{b.textContent='🎙 Dicter'};r.onerror=()=>{b.textContent='🎙 Dicter';toast('Dictée indisponible : écrivez votre idée')};try{r.start()}catch(e){b.textContent='🎙 Dicter'}};
 
 function modTodos(e,L){const jd=e.date?Math.round((pd(e.date)-pd(todayIso()))/864e5):999,c=cmd(e),R=ris(e);
  if(R.r>0.25&&c.dps.st==='À commander'&&jd<=60)L.push([jd<=30?'ko':'wa',`Protection civile à commander (jauge ${R.P1} : ${R.type.split(' (')[0].toLowerCase()})`,'Commander','data-a="go" data-h="securite-commandes"']);
@@ -3180,19 +3180,24 @@ async function rgAsk(t){t=(t||'').trim();plog('ask','start',{len:t.length,busy:R
 Contexte de l'événement (JSON) : ${JSON.stringify(asstCtx())}
 Avancement du projet (phases, prestataires, devis, équipe) : ${ctx()}
 Aujourd'hui : ${todayIso()}, soit ${jx()} avant l'événement.
-Pour « où en est le projet », donne l'essentiel en 2 ou 3 phrases (avancement, ce qui bloque), puis demande par quoi la personne veut commencer.
+RÈGLE PRINCIPALE : réponds exactement au dernier message, et à rien d'autre. Ne fais JAMAIS le point du projet si on ne te le demande pas.
+Salutation, test du micro ou du son (« tu m'entends ? », « allô », « bonjour ») : réponds en une phrase courte, par exemple « Oui, je vous entends bien. Qu'est-ce que je peux faire pour vous ? », sans aucune action.
+Seulement si on te demande « où en est le projet » : donne l'essentiel en 2 ou 3 phrases (avancement, ce qui bloque), puis demande par quoi la personne veut commencer.
 Échanges précédents :
 ${hist||'(aucun)'}
 Message du régisseur : « ${t} »
 Si c'est une question, réponds à partir du contexte uniquement ; si l'information manque, dis-le simplement. Si c'est une consigne, propose les actions à appliquer. Dates AAAA-MM-JJ déduites des jours de l'événement, heures HH:MM, noms exacts de l'équipe, des hôtels et des lieux.
 Types d'actions : {"type":"transfert","jour":"","h":"","de":"","vers":"","passagers":["nom"],"note":""} · {"type":"horaire","personne":"nom","jour":"","de":"","a":"","etiquette":"","note":""} · {"type":"course","texte":""} · {"type":"repas","jour":"","service":"","heure":"","lieu":"","nb":0} · {"type":"planning","jour":"","h":"","quoi":"","qui":""} · {"type":"note","texte":""} · {"type":"idee","texte":"besoin reformulé"}
-Si le régisseur exprime un besoin que l'application ne couvre pas encore (« j'aurais besoin de… », « il manque… »), dis-lui que tu transmets son idée à l'équipe Event Slate et propose l'action idee avec son besoin reformulé.
+L'action idee sert UNIQUEMENT quand le régisseur dit qu'il manque une fonction à l'application elle-même (« j'aurais besoin que l'appli fasse… », « il manque une option pour… ») : dis-lui que tu transmets son idée à l'équipe Event Slate. Ne l'utilise jamais pour une tâche de son événement (relancer un prestataire, envoyer un devis…) : ce n'est pas une idée pour l'application.
+Ne propose aucune action si le message n'en demande pas.
 Réponds en JSON : {"reponse":"ta phrase","actions":[…]}. N'invente personne.`)])}catch(e){const m=String(e?.message||e?.error||'');r={reponse:/indisponible dans cette vue/.test(m)?'Je ne peux pas réfléchir ici : connectez-vous sur app.eventslate.io, ou ouvrez Event Slate dans Claude.':/Connexion requise|Compte requis|mfa/i.test(m)?'Votre session a expiré : reconnectez-vous, puis reposez-moi la question.':'Je n\'arrive pas à joindre l\'intelligence artificielle'+(m?' ('+m+')':'')+'. Réessayez dans un instant.',actions:[]}}
  plog('ask','done',{ok:!!(r&&r.reponse),err:/joindre|session|réfléchir ici/.test(r&&r.reponse||'')?r.reponse.slice(0,120):''});RG.busy=false;RG.res=r;RG.log.push({who:'r',t:r.reponse||(r.actions?.length?'Voici ce que je propose :':'D\'accord.')});rgState('idle');rgDraw();rgSay(RG.log[RG.log.length-1].t)}
 /* Dictée par enregistrement (Chrome/Firefox sur iPad et iPhone, Firefox) : le son est transcrit par le serveur. */
 const MRec=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
 const rgCanRec=()=>!!(MRec&&HOSTED&&HOSTED.stt&&typeof peTok==='function'&&peTok());
 const rgCanMic=()=>!!SR||rgCanRec();
+// Sur iPad/iPhone, la dictée intégrée du navigateur est absente ou muette (Chrome, Firefox, Edge) : on enregistre et le serveur transcrit.
+const rgUseRec=()=>rgCanRec()&&(!SR||rgIOS||RG.srBroken);
 const REC={mr:null,stream:null,timer:null};
 async function recStart(onText,onState){if(REC.mr){REC.mr.stop();return}
  let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});plog('rec','start')}catch(e){plog('rec','gum-fail',{n:e&&e.name,m:e&&e.message});onState('error',e&&e.name==='NotAllowedError'?'Autorisez le micro pour ce site (icône à gauche de l\'adresse, ou Réglages de l\'iPad → Chrome → Micro), ou écrivez-moi.':'Le micro ne répond pas. Écrivez-moi en dessous.');return}
@@ -3209,14 +3214,14 @@ async function recStart(onText,onState){if(REC.mr){REC.mr.stop();return}
   const iv=setInterval(()=>{if(!REC.mr){clearInterval(iv);ac.close&&ac.close();return}an.getFloatTimeDomainData(buf);let s=0;for(const v of buf)s+=v*v;const rms=Math.sqrt(s/buf.length),now=Date.now();
    if(now-t0<400){floor=(floor*n+rms)/(++n);return}const th=Math.max(0.012,floor*2.5);if(rms>th){spoke=true;last=now;onState('voice')}
    if((spoke&&now-last>1300)||(!spoke&&now-t0>8000)){clearInterval(iv);ac.close&&ac.close();try{mr.stop()}catch(e){}}},100)}catch(e){}}
-function rgMic(){plog('mic','tap',{sr:!!SR,rec:rgCanRec(),mrec:MRec,hosted:!!HOSTED,tok:!!(typeof peTok==='function'&&peTok()),stt:!!(HOSTED&&HOSTED.stt)});if(!SR&&!rgCanRec()){RG.log.push({who:'r',t:!HOSTED?'Ici, votre navigateur ne sait pas dicter. Ouvrez app.eventslate.io pour me parler, ou utilisez le micro du clavier.':!MRec?'Ce navigateur ne permet pas d\'enregistrer le micro. Utilisez le micro du clavier, ou Safari.':'Connectez-vous pour que je puisse vous écouter.'});rgDraw();return}
- if(!SR){rgUnlock();try{rgAud.pause()}catch(e){}
+function rgMic(){plog('mic','tap',{useRec:rgUseRec(),ios:rgIOS,sr:!!SR,rec:rgCanRec(),mrec:MRec,hosted:!!HOSTED,tok:!!(typeof peTok==='function'&&peTok()),stt:!!(HOSTED&&HOSTED.stt)});if(!SR&&!rgCanRec()){RG.log.push({who:'r',t:!HOSTED?'Ici, votre navigateur ne sait pas dicter. Ouvrez app.eventslate.io pour me parler, ou utilisez le micro du clavier.':!MRec?'Ce navigateur ne permet pas d\'enregistrer le micro. Utilisez le micro du clavier, ou Safari.':'Connectez-vous pour que je puisse vous écouter.'});rgDraw();return}
+ if(rgUseRec()){rgUnlock();try{rgAud.pause()}catch(e){}
   recStart(t=>{const ta=$('#rgTxt');if(ta)ta.value=t;rgAsk(t)},(st,msg)=>{const ta=$('#rgTxt');if(st==='voice')return;if(st==='listen'){rgState('listen');document.querySelectorAll('.rgMic').forEach(b=>b.classList.add('on'));if(ta){ta.value='';ta.placeholder='Je vous écoute… parlez, je m\'arrête quand vous vous taisez.'}}
    else if(st==='think'){if(ta)ta.placeholder='Je transcris ce que vous avez dit…';document.querySelectorAll('.rgMic').forEach(b=>b.classList.remove('on'));rgState('think')}
    else{document.querySelectorAll('.rgMic').forEach(b=>b.classList.remove('on'));if(st==='think')rgState('think');else{rgState('idle');if(msg){RG.log.push({who:'r',t:msg});rgDraw()}}}});return}rgUnlock();try{rgAud.pause()}catch(e){}if(RG.rec){RG.rec.stop();return}try{speechSynthesis.cancel()}catch(e){}const r=new SR();r.lang='fr-FR';r.interimResults=true;r.continuous=false;RG.rec=r;let txt='';
  r.onresult=ev=>{txt='';for(const x of ev.results)txt+=x[0].transcript;const ta=$('#rgTxt');if(ta)ta.value=txt};
  r.onerror=ev=>{const e=ev.error;if(e==='aborted')return;const m=e==='no-speech'?'Je n\'ai rien entendu. Appuyez sur le micro et parlez juste après, ou écrivez-moi.':(e==='not-allowed'||e==='service-not-allowed'||e==='audio-capture')?'Je n\'ai pas accès au micro dans cette fenêtre. Autorisez le micro dans le navigateur, ou écrivez-moi en dessous : ça marche aussi.':e==='network'?'La dictée vocale n\'est pas disponible dans cette fenêtre. Écrivez-moi en dessous, ou ouvrez app.eventslate.io dans Chrome ou Safari pour me parler.':'La dictée s\'est interrompue ('+e+'). Écrivez-moi en dessous.';RG.log.push({who:'r',t:m});rgState('idle');rgDraw()};
- r.onend=()=>{RG.rec=null;rgState('idle');$('.rgMic')?.classList.remove('on');if(txt.trim())rgAsk(txt)};try{r.start();rgState('listen');$('.rgMic')?.classList.add('on')}catch(e){RG.rec=null;RG.log.push({who:'r',t:'La dictée vocale ne démarre pas ici. Écrivez-moi en dessous.'});rgDraw()}}
+ r.onend=()=>{RG.rec=null;rgState('idle');$('.rgMic')?.classList.remove('on');plog('sr','end',{len:txt.trim().length});if(txt.trim())rgAsk(txt);else if(rgCanRec()){RG.srBroken=true;RG.log.push({who:'r',t:'La dictée de ce navigateur ne m\'a rien transmis. Je passe à mon propre micro : touchez-le à nouveau et parlez.'});rgDraw()}};try{r.start();rgState('listen');$('.rgMic')?.classList.add('on')}catch(e){RG.rec=null;RG.log.push({who:'r',t:'La dictée vocale ne démarre pas ici. Écrivez-moi en dessous.'});rgDraw()}}
 document.addEventListener('click',ev=>{const c=ev.target.closest('[data-rgc]');if(c){rgAsk(c.dataset.rgc);return}
  const b=ev.target.closest('[data-rg]');if(!b)return;const k=b.dataset.rg;
  if(k==='close')rgClose();if(k==='full'){RG.full=!RG.full;$('#rgWin').classList.toggle('full',RG.full);rgDraw()}if(k==='send'){rgUnlock();const ta=$('#rgTxt');rgAsk(ta.value)}if(k==='mic')rgMic();
