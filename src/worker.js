@@ -16,5 +16,14 @@ export default {
       return env.ASSETS.fetch(new Request(new URL(path + url.search, url), request));
     }
     return env.ASSETS.fetch(request);
+  },
+  // Cloudflare Email Routing : chaque e-mail reçu sur INBOUND_DOMAIN (ex. in.eventslate.io) est confié à /api/inbound.
+  async email(message, env) {
+    const buf = new Uint8Array(await new Response(message.raw).arrayBuffer());
+    if (buf.length > 20e6) { message.setReject && message.setReject('Message trop volumineux (20 Mo max)'); return; }
+    let bin = ''; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
+    const request = new Request('https://app.eventslate.io/api/inbound', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-playevent-key': env.INBOUND_SECRET || '' }, body: JSON.stringify({ raw: btoa(bin), to: message.to }) });
+    const r = await onRequest({ request, env, params: { path: ['inbound'] } });
+    if (r.status >= 400) console.log('inbound', r.status, await r.text());
   }
 };

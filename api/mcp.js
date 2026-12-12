@@ -26,6 +26,11 @@ function mime({ from, to, cc, subject, body, attachments = [], inReplyTo, replyT
 }
 async function deliver(a, m, threadId) {
   if (a.google_refresh) { const r = await gapi(a, 'messages/send', { method: 'POST', body: JSON.stringify({ raw: b64u(mime(m)), threadId }) }); return { id: r.id, threadId: r.threadId }; }
+  if (env('BREVO_API_KEY')) {
+    const to = [].concat(m.to).filter(Boolean).map(email => ({ email })), cc = [].concat(m.cc || []).filter(Boolean).map(email => ({ email }));
+    const r = await fetch('https://api.brevo.com/v3/smtp/email', { method: 'POST', headers: { 'api-key': env('BREVO_API_KEY'), 'Content-Type': 'application/json', accept: 'application/json' }, body: JSON.stringify({ sender: { name: `${a.nom} via Event Slate`, email: a.alias }, to, cc: cc.length ? cc : undefined, replyTo: { email: a.email || a.alias, name: a.nom }, subject: m.subject, textContent: m.body || ' ', headers: m.inReplyTo ? { 'In-Reply-To': '<' + m.inReplyTo + '>' } : undefined, attachment: (m.attachments || []).length ? m.attachments.map(x => ({ name: x.filename, content: x.content })) : undefined }) });
+    const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error('Envoi : ' + (j.message || r.status)); return { id: j.messageId };
+  }
   if (!env('RESEND_API_KEY')) throw new Error('Envoi impossible : connectez Gmail dans Réglages → Messagerie.');
   const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: 'Bearer ' + env('RESEND_API_KEY'), 'Content-Type': 'application/json' }, body: JSON.stringify({ from: `${a.nom} via Event Slate <${a.alias}>`, to: [].concat(m.to), cc: m.cc, reply_to: a.email || a.alias, subject: m.subject, text: m.body, headers: m.inReplyTo ? { 'In-Reply-To': '<' + m.inReplyTo + '>' } : undefined, attachments: (m.attachments || []).map(x => ({ filename: x.filename, content: x.content })) }) });
   const j = await r.json(); if (!r.ok) throw new Error('Envoi : ' + (j.message || r.status)); return { id: j.id };
