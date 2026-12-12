@@ -3127,13 +3127,24 @@ setInterval(()=>{rgAll().forEach(g=>{g.classList.add('blink');setTimeout(()=>g.c
 function rgVoice(){const V=speechSynthesis?.getVoices?.()||[];const fr=V.filter(v=>/^fr/i.test(v.lang));let pick='';try{pick=localStorage.getItem('pe.slate.voice')||''}catch(e){}
  return fr.find(v=>v.name===pick)||fr.find(v=>/premium|enhanced|améliorée|neural|natural/i.test(v.name))||fr.find(v=>/Google/i.test(v.name))||fr.find(v=>/Thomas|Amélie|Audrey|Denise|Henri|Paul/i.test(v.name))||fr[0]||null}
 const rgAud=new Audio();rgAud.preload='auto';let rgAC=null,rgAn=null;
-function rgUnlock(){try{if(!rgAud.src||rgAud.src.startsWith('data:audio/wav')){rgAud.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';rgAud.play().catch(()=>{})}}catch(e){}}
+// iPad / iPhone : le son doit être débloqué pendant un geste de l'utilisateur, et la Web Audio est coupée par le mode silencieux.
+const rgIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let rgUnlocked=false;
+function rgUnlock(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+ try{if(!rgUnlocked||!rgAud.src||rgAud.src.startsWith('data:audio/wav')){rgAud.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';rgAud.play().then(()=>{rgUnlocked=true}).catch(()=>{})}}catch(e){}
+ if(!rgIOS){try{if(!rgAC){rgAC=new (window.AudioContext||window.webkitAudioContext)();const src=rgAC.createMediaElementSource(rgAud);rgAn=rgAC.createAnalyser();rgAn.fftSize=256;src.connect(rgAn);rgAn.connect(rgAC.destination)}if(rgAC.state!=='running')rgAC.resume()}catch(e){rgAn=null}}
+ try{if('speechSynthesis' in window&&!RG.ssOk){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u);RG.ssOk=true}}catch(e){}}
+document.addEventListener('pointerdown',()=>{if(!rgUnlocked)rgUnlock()},true);document.addEventListener('touchend',()=>{if(!rgUnlocked)rgUnlock()},true);
+function rgTapToHear(){toast('Touchez l\'écran pour entendre Slate',4000);const go=()=>{document.removeEventListener('pointerdown',go,true);rgAud.play().catch(()=>{})};document.addEventListener('pointerdown',go,true)}
 const rgNat=()=>{let p='';try{p=localStorage.getItem('pe.slate.voice')||''}catch(e){}return !!(HOSTED&&HOSTED.tts&&peTok&&peTok())&&(p===''||p==='__mistral'||/^openai:/.test(p))};
 async function rgSayNat(txt){rgState('speak');let pv='';try{pv=localStorage.getItem('pe.slate.voice')||''}catch(e){}if(!pv&&HOSTED&&HOSTED.ttsOpenai)pv='openai:marin';const r=await peApi('tts',{body:{text:txt,voice:/^openai:/.test(pv)?pv:''}});rgAud.src='data:'+r.mime+';base64,'+r.audio;
- try{if(!rgAC){rgAC=new (window.AudioContext||window.webkitAudioContext)();const src=rgAC.createMediaElementSource(rgAud);rgAn=rgAC.createAnalyser();rgAn.fftSize=256;src.connect(rgAn);rgAn.connect(rgAC.destination)}rgAC.resume?.()}catch(e){rgAn=null}
- await rgAud.play();const buf=new Uint8Array(128);let alive=true;rgAud.onended=rgAud.onpause=()=>{alive=false;rgAll().forEach(g=>g.classList.remove('talk'));if(RG.state==='speak')rgState('idle')};
- let o=0,t=0;const tick=()=>{if(!alive)return;let open;if(rgAn){rgAn.getByteTimeDomainData(buf);let m=0;for(const v of buf)m=Math.max(m,Math.abs(v-128));open=m>10}else{open=(++t%8)<4}rgAll().forEach(g=>g.classList.toggle('talk',open));requestAnimationFrame(tick)};tick()}
-function rgSay(txt){if(RG.voice&&txt&&rgNat()){rgSayNat(txt).catch(()=>{try{localStorage.setItem('pe.slate.voice','__device')}catch(e){}rgSay(txt)});return}if(!RG.voice||!('speechSynthesis' in window)||!txt){rgMouth(Math.min(5000,txt.length*55));return}
+ // La Web Audio ne sert qu'à animer les ondes ; si elle n'est pas active (iPad, onglet en veille), on joue le son directement.
+ if(rgAC&&rgAC.state!=='running'){try{await rgAC.resume()}catch(e){}}
+ try{await rgAud.play()}catch(e){if(e&&e.name==='NotAllowedError'){rgTapToHear()}else throw e}
+ const useAn=rgAn&&rgAC&&rgAC.state==='running';const buf=new Uint8Array(128);let alive=true;rgAud.onended=rgAud.onpause=()=>{alive=false;rgAll().forEach(g=>g.classList.remove('talk'));if(RG.state==='speak')rgState('idle')};
+ let o=0,t=0;const tick=()=>{if(!alive)return;let open;if(useAn){rgAn.getByteTimeDomainData(buf);let m=0;for(const v of buf)m=Math.max(m,Math.abs(v-128));open=m>10}else{open=(++t%8)<4}rgAll().forEach(g=>g.classList.toggle('talk',open));requestAnimationFrame(tick)};tick()}
+function rgSay(txt){if(RG.voice&&txt&&rgNat()){rgSayNat(txt).catch(()=>{RG.natFail=(RG.natFail||0)+1;if(RG.natFail>=3){try{localStorage.setItem('pe.slate.voice','__device')}catch(e){}}rgSayDevice(txt)});return}rgSayDevice(txt)}
+function rgSayDevice(txt){if(!RG.voice||!('speechSynthesis' in window)||!txt){rgMouth(Math.min(5000,txt.length*55));return}
  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt.replace(/[«»]/g,''));u.lang='fr-FR';const v=rgVoice();if(v)u.voice=v;u.rate=1.04;u.pitch=1.08;
   let iv=null;u.onstart=()=>{rgState('speak');let o=0;iv=setInterval(()=>{o^=1;rgAll().forEach(g=>g.classList.toggle('talk',!!o))},140)};
   u.onboundary=()=>{rgAll().forEach(g=>{g.classList.add('talk');setTimeout(()=>g.classList.remove('talk'),110)})};
