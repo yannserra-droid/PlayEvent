@@ -447,6 +447,14 @@ function newEvent(){return{id:uid(),nom:'Nouvel événement',type:'Salle',lieu:'
 /* ---------- Capacités Claude : IA, Gmail, téléchargements ---------- */
 const cap=n=>window.claude?window.claude.use(n).catch(()=>null):Promise.resolve(typeof peCap==='function'?peCap(n):null);
 async function ai(prompt){const s=await cap('sample');if(!s)throw{message:'IA indisponible dans cette vue'};const r=await s(prompt,{cache:false});return r.text.trim()}
+
+/* ---------- Journal de diagnostic (version en ligne) : erreurs et étapes de l'assistant, pour dépanner à distance ---------- */
+const BUILD='2026-12-12-17';const PLOG=[];let plogT=0;
+function plog(kind,msg,data){try{PLOG.push({kind,msg:String(msg||'').slice(0,400),data:data||null,url:location.hash.slice(0,60)});if(PLOG.length>60)PLOG.shift();clearTimeout(plogT);plogT=setTimeout(plogFlush,1500)}catch(e){}}
+async function plogFlush(){try{if(!PLOG.length||typeof HOSTED==='undefined'||!HOSTED)return;const ev=PLOG.splice(0,40);const tok=typeof peTok==='function'?peTok():'';await fetch('/api/log',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',...(tok?{Authorization:'Bearer '+tok}:{})},body:JSON.stringify({build:BUILD,events:ev})})}catch(e){}}
+window.addEventListener('error',e=>plog('error',e.message,{src:String(e.filename||'').slice(-40),l:e.lineno,c:e.colno}));
+window.addEventListener('unhandledrejection',e=>plog('rejection',e.reason&&(e.reason.message||e.reason.name)||String(e.reason)));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)plogFlush()});
 async function aiJson(prompt){const s=await cap('sample');if(!s)throw{message:'IA indisponible dans cette vue'};return await s.json(prompt,{cache:false})}
 const GERR={needs_reauth:'Reconnectez Gmail dans claude.ai → Paramètres → Connecteurs.',server_not_connected:'Ajoutez le connecteur Gmail dans claude.ai → Paramètres → Connecteurs.',not_in_manifest:'Gmail n\'est pas autorisé pour cette page.',approval_required:'Cette action attend votre autorisation dans Claude.',blocked_by_policy:'Cette action Gmail n\'est pas disponible ici.',selection_required:'Choisissez quel compte Gmail utiliser dans Claude.',server_unavailable:'Gmail ne répond pas, réessayez dans un instant.'};
 async function gm(tool,input){const m=await cap('mcp');if(!m)throw{message:'Gmail n\'est pas joignable dans cette vue (ouvrez la page dans claude.ai).'};
@@ -3140,7 +3148,7 @@ const rgNat=()=>{let p='';try{p=localStorage.getItem('pe.slate.voice')||''}catch
 async function rgSayNat(txt){rgState('speak');let pv='';try{pv=localStorage.getItem('pe.slate.voice')||''}catch(e){}if(!pv&&HOSTED&&HOSTED.ttsOpenai)pv='openai:marin';const r=await peApi('tts',{body:{text:txt,voice:/^openai:/.test(pv)?pv:''}});rgAud.src='data:'+r.mime+';base64,'+r.audio;
  // La Web Audio ne sert qu'à animer les ondes ; si elle n'est pas active (iPad, onglet en veille), on joue le son directement.
  if(rgAC&&rgAC.state!=='running'){try{await rgAC.resume()}catch(e){}}
- try{await rgAud.play()}catch(e){if(e&&e.name==='NotAllowedError'){rgTapToHear()}else throw e}
+ try{await rgAud.play();plog('tts','play',{mime:r.mime})}catch(e){plog('tts','play-fail',{n:e&&e.name,m:e&&e.message});if(e&&e.name==='NotAllowedError'){rgTapToHear()}else throw e}
  const useAn=rgAn&&rgAC&&rgAC.state==='running';const buf=new Uint8Array(128);let alive=true;rgAud.onended=rgAud.onpause=()=>{alive=false;rgAll().forEach(g=>g.classList.remove('talk'));if(RG.state==='speak')rgState('idle')};
  let o=0,t=0;const tick=()=>{if(!alive)return;let open;if(useAn){rgAn.getByteTimeDomainData(buf);let m=0;for(const v of buf)m=Math.max(m,Math.abs(v-128));open=m>10}else{open=(++t%8)<4}rgAll().forEach(g=>g.classList.toggle('talk',open));requestAnimationFrame(tick)};tick()}
 function rgSay(txt){if(RG.voice&&txt&&rgNat()){rgSayNat(txt).catch(()=>{RG.natFail=(RG.natFail||0)+1;if(RG.natFail>=3){try{localStorage.setItem('pe.slate.voice','__device')}catch(e){}}rgSayDevice(txt)});return}rgSayDevice(txt)}
@@ -3152,7 +3160,7 @@ function rgSayDevice(txt){if(!RG.voice||!('speechSynthesis' in window)||!txt){rg
 function rgMouth(ms){rgState('speak');let o=0;const iv=setInterval(()=>{o^=1;rgAll().forEach(g=>g.classList.toggle('talk',!!o))},150);setTimeout(()=>{clearInterval(iv);rgAll().forEach(g=>g.classList.remove('talk'));rgState('idle')},ms)}
 function rgBtn(){if($('#rgBtn'))return;const b=document.createElement('button');b.id='rgBtn';b.type='button';b.setAttribute('aria-label','Parler à Slate, l\'assistant');b.innerHTML=rgSvg('');b.onclick=()=>{rgOpen();if(typeof qWin==='function')setTimeout(()=>qWin('asst'),300)};document.body.appendChild(b)}
 function rgGreet(){return 'Comment puis-je vous aider ?'}
-function rgOpen(full){rgUnlock();if(full!==undefined)RG.full=!!full;let w=$('#rgWin');if(!w){w=document.createElement('section');w.id='rgWin';w.setAttribute('aria-label','Slate, assistant de régie');document.body.appendChild(w)}
+function rgOpen(full){plog('open','assistant',{sr:!!SR,mrec:typeof MRec!=='undefined'&&MRec,hosted:!!HOSTED,tok:!!(typeof peTok==='function'&&peTok()),ua:navigator.userAgent.slice(0,120)});rgUnlock();if(full!==undefined)RG.full=!!full;let w=$('#rgWin');if(!w){w=document.createElement('section');w.id='rgWin';w.setAttribute('aria-label','Slate, assistant de régie');document.body.appendChild(w)}
  if(!RG.log.length)RG.log.push({who:'r',t:rgGreet()});w.classList.toggle('full',RG.full);rgDraw();w.classList.add('on');RG.open=true;setTimeout(()=>$('#rgTxt')?.focus(),300);
  if(RG.log.length===1)setTimeout(()=>rgSay(RG.log[0].t),350)}
 function rgClose(){if(location.hash==='#slate')setTimeout(()=>location.hash='suivi',0);$('#rgWin')?.classList.remove('on');RG.open=false;try{speechSynthesis.cancel();rgAud.pause()}catch(e){}RG.rec?.stop?.()}
@@ -3166,7 +3174,7 @@ function rgDraw(){const w=$('#rgWin');if(!w)return;if(RG.full&&typeof rgDrawFull
  ${RG.log.length<3?`<div class="rgChips">${RGCH.map(c=>`<button data-rgc="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:''}
  <div class="rgIn"><button class="rgMic${RG.state==='listen'?' on':''}" data-rg="mic" aria-label="Parler" ><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><textarea id="rgTxt" rows="1" placeholder="Écrivez à Slate…" aria-label="Message pour Slate"></textarea><button class="rgSend" data-rg="send" aria-label="Envoyer" ${RG.busy?'disabled':''}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>`;
  rgState(RG.state);const L=$('#rgLog');L.scrollTop=L.scrollHeight}
-async function rgAsk(t){t=(t||'').trim();if(!t)return;if(RG.busy){toast('Slate réfléchit encore, un instant…');return}const ta0=$('#rgTxt');if(ta0)ta0.value='';RG.log.push({who:'u',t});RG.res=null;RG.busy=true;rgState('think');rgDraw();
+async function rgAsk(t){t=(t||'').trim();plog('ask','start',{len:t.length,busy:RG.busy});if(!t)return;if(RG.busy){toast('Slate réfléchit encore, un instant…');return}const ta0=$('#rgTxt');if(ta0)ta0.value='';RG.log.push({who:'u',t});RG.res=null;RG.busy=true;rgState('think');rgDraw();
  const hist=RG.log.slice(-7,-1).map(m=>(m.who==='u'?'Régisseur : ':'Slate : ')+m.t).join('\n');
  let r;try{r=await Promise.race([new Promise((_,rej)=>setTimeout(()=>rej({message:'délai dépassé'}),45000)),aiJson(`Tu es Slate, l'assistant de régie de l'application Event Slate. Tu vouvoies le régisseur. Tu es dans l'accompagnement, jamais dans le récital : tu écoutes, tu réponds exactement à ce qui est demandé, sans dérouler tout ce que tu sais, sans formule de politesse ni présentation. Une ou deux phrases courtes, naturelles à l'oral, sans liste ni symbole. Quand c'est utile, termine par une seule question courte pour aider la personne à avancer (par exemple lui proposer de s'en occuper), puis laisse-la parler.
 Contexte de l'événement (JSON) : ${JSON.stringify(asstCtx())}
@@ -3180,28 +3188,28 @@ Si c'est une question, réponds à partir du contexte uniquement ; si l'informat
 Types d'actions : {"type":"transfert","jour":"","h":"","de":"","vers":"","passagers":["nom"],"note":""} · {"type":"horaire","personne":"nom","jour":"","de":"","a":"","etiquette":"","note":""} · {"type":"course","texte":""} · {"type":"repas","jour":"","service":"","heure":"","lieu":"","nb":0} · {"type":"planning","jour":"","h":"","quoi":"","qui":""} · {"type":"note","texte":""} · {"type":"idee","texte":"besoin reformulé"}
 Si le régisseur exprime un besoin que l'application ne couvre pas encore (« j'aurais besoin de… », « il manque… »), dis-lui que tu transmets son idée à l'équipe Event Slate et propose l'action idee avec son besoin reformulé.
 Réponds en JSON : {"reponse":"ta phrase","actions":[…]}. N'invente personne.`)])}catch(e){const m=String(e?.message||e?.error||'');r={reponse:/indisponible dans cette vue/.test(m)?'Je ne peux pas réfléchir ici : connectez-vous sur app.eventslate.io, ou ouvrez Event Slate dans Claude.':/Connexion requise|Compte requis|mfa/i.test(m)?'Votre session a expiré : reconnectez-vous, puis reposez-moi la question.':'Je n\'arrive pas à joindre l\'intelligence artificielle'+(m?' ('+m+')':'')+'. Réessayez dans un instant.',actions:[]}}
- RG.busy=false;RG.res=r;RG.log.push({who:'r',t:r.reponse||(r.actions?.length?'Voici ce que je propose :':'D\'accord.')});rgState('idle');rgDraw();rgSay(RG.log[RG.log.length-1].t)}
+ plog('ask','done',{ok:!!(r&&r.reponse),err:/joindre|session|réfléchir ici/.test(r&&r.reponse||'')?r.reponse.slice(0,120):''});RG.busy=false;RG.res=r;RG.log.push({who:'r',t:r.reponse||(r.actions?.length?'Voici ce que je propose :':'D\'accord.')});rgState('idle');rgDraw();rgSay(RG.log[RG.log.length-1].t)}
 /* Dictée par enregistrement (Chrome/Firefox sur iPad et iPhone, Firefox) : le son est transcrit par le serveur. */
 const MRec=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
 const rgCanRec=()=>!!(MRec&&HOSTED&&HOSTED.stt&&typeof peTok==='function'&&peTok());
 const rgCanMic=()=>!!SR||rgCanRec();
 const REC={mr:null,stream:null,timer:null};
 async function recStart(onText,onState){if(REC.mr){REC.mr.stop();return}
- let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}catch(e){onState('error',e&&e.name==='NotAllowedError'?'Autorisez le micro pour ce site (icône à gauche de l\'adresse, ou Réglages de l\'iPad → Chrome → Micro), ou écrivez-moi.':'Le micro ne répond pas. Écrivez-moi en dessous.');return}
+ let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});plog('rec','start')}catch(e){plog('rec','gum-fail',{n:e&&e.name,m:e&&e.message});onState('error',e&&e.name==='NotAllowedError'?'Autorisez le micro pour ce site (icône à gauche de l\'adresse, ou Réglages de l\'iPad → Chrome → Micro), ou écrivez-moi.':'Le micro ne répond pas. Écrivez-moi en dessous.');return}
  const mime=['audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg'].find(t=>{try{return MediaRecorder.isTypeSupported(t)}catch(e){return false}})||'';
  const mr=new MediaRecorder(stream,mime?{mimeType:mime}:undefined),chunks=[];REC.mr=mr;REC.stream=stream;
  mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
  mr.onstop=async()=>{clearTimeout(REC.timer);stream.getTracks().forEach(t=>t.stop());REC.mr=null;const blob=new Blob(chunks,{type:mr.mimeType||mime||'audio/mp4'});
   if(blob.size<1500){onState('error','Je n\'ai rien entendu. Touchez le micro, parlez, puis touchez-le à nouveau.');return}
-  onState('think');try{const buf=new Uint8Array(await blob.arrayBuffer());let s='';for(let i=0;i<buf.length;i+=0x8000)s+=String.fromCharCode.apply(null,buf.subarray(i,i+0x8000));
-   const r=await peApi('stt',{body:{b64:btoa(s),mime:blob.type}});if(!r.text){onState('error','Je n\'ai pas compris. Réessayez, ou écrivez-moi.');return}onText(r.text)}catch(err){onState('error',err.message||'Dictée indisponible.')}};
+  plog('rec','stop',{size:blob.size,type:blob.type});onState('think');try{const buf=new Uint8Array(await blob.arrayBuffer());let s='';for(let i=0;i<buf.length;i+=0x8000)s+=String.fromCharCode.apply(null,buf.subarray(i,i+0x8000));
+   const r=await peApi('stt',{body:{b64:btoa(s),mime:blob.type}});plog('stt','ok',{len:(r.text||'').length});if(!r.text){onState('error','Je n\'ai pas compris. Réessayez, ou écrivez-moi.');return}onText(r.text)}catch(err){plog('stt','fail',{m:err.message});onState('error',err.message||'Dictée indisponible.')}};
  mr.start(250);onState('listen');REC.timer=setTimeout(()=>{try{mr.stop()}catch(e){}},45000);
  // Fin automatique : dès que la personne a parlé puis s'est tue 1,3 s (comme une vraie dictée), ou après 8 s sans parole.
  try{const AC=window.AudioContext||window.webkitAudioContext,ac=new AC();ac.resume&&ac.resume();const an=ac.createAnalyser();an.fftSize=1024;ac.createMediaStreamSource(stream).connect(an);const buf=new Float32Array(an.fftSize),t0=Date.now();let floor=0,n=0,spoke=false,last=Date.now();
   const iv=setInterval(()=>{if(!REC.mr){clearInterval(iv);ac.close&&ac.close();return}an.getFloatTimeDomainData(buf);let s=0;for(const v of buf)s+=v*v;const rms=Math.sqrt(s/buf.length),now=Date.now();
    if(now-t0<400){floor=(floor*n+rms)/(++n);return}const th=Math.max(0.012,floor*2.5);if(rms>th){spoke=true;last=now;onState('voice')}
    if((spoke&&now-last>1300)||(!spoke&&now-t0>8000)){clearInterval(iv);ac.close&&ac.close();try{mr.stop()}catch(e){}}},100)}catch(e){}}
-function rgMic(){if(!SR&&!rgCanRec()){RG.log.push({who:'r',t:!HOSTED?'Ici, votre navigateur ne sait pas dicter. Ouvrez app.eventslate.io pour me parler, ou utilisez le micro du clavier.':!MRec?'Ce navigateur ne permet pas d\'enregistrer le micro. Utilisez le micro du clavier, ou Safari.':'Connectez-vous pour que je puisse vous écouter.'});rgDraw();return}
+function rgMic(){plog('mic','tap',{sr:!!SR,rec:rgCanRec(),mrec:MRec,hosted:!!HOSTED,tok:!!(typeof peTok==='function'&&peTok()),stt:!!(HOSTED&&HOSTED.stt)});if(!SR&&!rgCanRec()){RG.log.push({who:'r',t:!HOSTED?'Ici, votre navigateur ne sait pas dicter. Ouvrez app.eventslate.io pour me parler, ou utilisez le micro du clavier.':!MRec?'Ce navigateur ne permet pas d\'enregistrer le micro. Utilisez le micro du clavier, ou Safari.':'Connectez-vous pour que je puisse vous écouter.'});rgDraw();return}
  if(!SR){rgUnlock();try{rgAud.pause()}catch(e){}
   recStart(t=>{const ta=$('#rgTxt');if(ta)ta.value=t;rgAsk(t)},(st,msg)=>{const ta=$('#rgTxt');if(st==='voice')return;if(st==='listen'){rgState('listen');document.querySelectorAll('.rgMic').forEach(b=>b.classList.add('on'));if(ta){ta.value='';ta.placeholder='Je vous écoute… parlez, je m\'arrête quand vous vous taisez.'}}
    else if(st==='think'){if(ta)ta.placeholder='Je transcris ce que vous avez dit…';document.querySelectorAll('.rgMic').forEach(b=>b.classList.remove('on'));rgState('think')}
